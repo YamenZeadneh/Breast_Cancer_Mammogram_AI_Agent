@@ -1,15 +1,25 @@
 # Breast Cancer Mammogram AI Agent
 
-## 1. Work Plan — Remaining Tasks
+## 1. Work Plan — Progress Checklist
 
-> **Working rule:** This is a living backlog, not a record of completed work. Remove a task only after its implementation or research deliverable has been verified. Remove empty phases when all their tasks are complete. Keep completion history in Git commits; update affected diagrams and documentation in the same change. New tasks may be added as research progresses.
+> **Working rule:** Keep completed tasks in the checklist. Mark a task `[x]` only when its implementation or research deliverable is verified; leave unfinished tasks `[ ]`. Keep all phases and update the checklist whenever work is completed. Record partial progress in sub-tasks or linked documentation; update affected diagrams and documentation in the same change. New tasks may be added as research progresses.
 
 ### Phase 1 — Requirements and research
 
-- [ ] Complete clinical reading: ACR v2025 mammography lexicon, CC/MLO positioning and screening workflow; obtain specialist feedback when available.
-- [ ] Complete full-text review and verify remaining core citations in [research/REFERENCES.md](research/REFERENCES.md), including McKinney and the later clinical studies; update [evidence review](research/PHASE_1_REVIEW.md).
+- [x] Define the intended users, research scope, intended use and explicit non-goals.
+- [ ] Study ACR BI-RADS terminology, breast density, masses, calcifications, CC/MLO views and screening workflow using primary sources.
+  - [x] Document an initial clinical terminology summary in the [evidence review](research/PHASE_1_REVIEW.md).
+  - [ ] Complete ACR v2025 mammography lexicon and positioning review; obtain specialist feedback when available.
+- [ ] Review the core papers in [research/REFERENCES.md](research/REFERENCES.md); verify citations before relying on them.
+  - [x] Document the initial evidence-to-design review.
+  - [ ] Complete full-text review and verify remaining core citations, including McKinney and later clinical studies.
+- [x] Define independent target labels for density, lesion localization, malignancy and BI-RADS assessment; specify the reference standard for each.
+- [ ] Specify functional requirements, privacy requirements, performance targets and acceptance criteria.
+  - [x] Document functional and privacy requirements, initial acceptance criteria and evaluation metrics.
+  - [ ] Finalize scientific performance targets, sample-size plan and hardware-specific timing goal after the dataset/hardware audit and before final evaluation.
+- [x] Decide which tasks belong in the initial minimum viable prototype (MVP) and which remain optional or later full-project deliverables.
+- [x] Audit the preliminary architecture and record major decisions and unresolved risks in `docs/`.
 - [ ] Reconcile the provisional requirements and MVP with the original proposal and supervisor feedback.
-- [ ] Finalize scientific performance targets, sample-size plan and hardware-specific timing goal after the dataset/hardware audit and before final evaluation.
 
 ### Phase 2 — Development environment and repository
 
@@ -561,4 +571,4 @@ The service host and port will be configurable. Student section number 103 impos
 
 Installation and run commands will be added once the environment and executable entry points exist. No working application, trained weights, benchmark results or clinical approvals are claimed at this stage.
 
-This README is the project's living planning and architecture document. Major changes should be reflected in the remaining work plan, relevant diagrams, and Git history.
+This README is the project's living planning and architecture document. Major changes should be reflected in the progress checklist, relevant diagrams, and Git history.
