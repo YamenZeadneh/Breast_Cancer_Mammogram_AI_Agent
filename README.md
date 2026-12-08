@@ -6,21 +6,27 @@
 
 ### Phase 1 — Requirements and research
 
+**Status: Engineering planning baseline complete; external/full-text review gates remain open.** All feasible planning artifacts are delivered. Do not mark external approvals, unavailable full texts or later empirical checks as completed.
+
 - [x] Define the intended users, research scope, intended use and explicit non-goals.
-- [ ] Study ACR BI-RADS terminology, breast density, masses, calcifications, CC/MLO views and screening workflow using primary sources.
-  - [x] Document an initial clinical terminology summary in the [evidence review](research/PHASE_1_REVIEW.md).
-  - [x] Complete public ACR v2025 mammography lexicon and positioning review: [review and verification plan](research/ACR_V2025_MAMMOGRAPHY_REVIEW.md).
-  - [ ] Obtain access to the full illustrated ACR manual and review clinical nuances; obtain individual specialist feedback when available.
-- [ ] Review the core papers in [research/REFERENCES.md](research/REFERENCES.md); verify citations before relying on them.
+- [ ] Complete clinical terminology and specialist review.
+  - [x] Document clinical terminology in the [evidence review](research/PHASE_1_REVIEW.md).
+  - [x] Review public ACR v2025 mammography lexicon and positioning guidance: [review and verification plan](research/ACR_V2025_MAMMOGRAPHY_REVIEW.md).
+  - [ ] Obtain access to the full illustrated ACR manual and clinical textbooks; obtain specialist feedback when available.
+- [ ] Complete core literature review.
   - [x] Document the initial evidence-to-design review.
-  - [ ] Complete full-text review and verify remaining core citations, including McKinney and later clinical studies.
+  - [x] Verify core research citations, including McKinney, MASAI 2026 and Kelly 2026; appraise accessible evidence and record source access levels in the [core paper appraisal](research/CORE_PAPER_APPRAISAL.md).
+  - [ ] Complete full-text appraisal of remaining abstract-only papers, including blocked clinical articles; obtain access before relying on detailed methods.
 - [x] Define independent target labels for density, lesion localization, malignancy and BI-RADS assessment; specify the reference standard for each.
-- [ ] Specify functional requirements, privacy requirements, performance targets and acceptance criteria.
-  - [x] Document functional and privacy requirements, initial acceptance criteria and evaluation metrics.
-  - [ ] Finalize scientific performance targets, sample-size plan and hardware-specific timing goal after the dataset/hardware audit and before final evaluation.
+- [x] Specify functional requirements, privacy requirements, exploratory performance targets, sample-size planning method and acceptance criteria.
+  - [x] Document functional/privacy requirements and planned verification cases.
+  - [x] Establish numerical exploratory targets, baseline comparisons, precision calculations, and freeze rules: [evaluation protocol](docs/requirements/EVALUATION_PROTOCOL.md).
+  - [ ] Confirm actual cohort counts, attainable precision and hardware-specific performance target after dataset/hardware audit (Phases 2, 3 and 6; empirical gate, not yet measurable).
 - [x] Decide which tasks belong in the initial minimum viable prototype (MVP) and which remain optional or later full-project deliverables.
 - [x] Audit the preliminary architecture and record major decisions and unresolved risks in `docs/`.
-- [ ] Reconcile the provisional requirements and MVP with the original proposal and supervisor feedback.
+- [ ] Reconcile requirements with the original proposal and obtain supervisor feedback.
+  - [x] Reconcile the retrieved original proposal content and map its requirements: [traceability matrix](docs/requirements/PROPOSAL_TRACEABILITY.md).
+  - [ ] Obtain and record supervisor feedback; no separate rubric or approval has been received.
 
 ### Phase 2 — Development environment and repository
 
@@ -35,7 +41,7 @@
 
 - [ ] Review access conditions, licenses and data-use agreements for VinDr-Mammo, CBIS-DDSM and EMBED.
 - [ ] Obtain authorized access to the initial datasets and document acquisition instructions without committing images.
-- [ ] Inspect dataset metadata, label distributions, image dimensions, modality, manufacturers and available pathology/follow-up labels.
+- [ ] Inspect dataset metadata, label distributions, image dimensions, modality, manufacturers, screening/diagnostic indication and available pathology/follow-up labels.
 - [ ] Build a canonical data manifest with pseudonymous patient, study, image, view and laterality identifiers.
 - [ ] Check for missing views, duplicate images, inconsistent labels and correlated studies.
 - [ ] Define compatible cohorts for each task; do not treat BI-RADS as biopsy-confirmed malignancy.
@@ -62,7 +68,7 @@
 - [ ] Train a pathology-linked malignancy model using appropriate labels and cohorts.
 - [ ] Compare single-view classification with bilateral four-view fusion (ConvNeXt candidate).
 - [ ] Evaluate a YOLO-based detector against the chosen localization baseline.
-- [ ] Investigate Mammo-CLIP transfer learning; check pretrained data overlap, licensing and availability of paired reports.
+- [ ] Investigate Mammo-CLIP transfer learning; verify checkpoint-specific training provenance (UPMC-only versus UPMC + VinDr), licensing and paired-report availability; exclude unverifiable overlaps.
 - [ ] Define BI-RADS assessment logic/model with supported labels and explicit limitations.
 - [ ] Investigate optional prior-study comparison using matched side and view; handle missing priors.
 - [ ] Save reproducible checkpoints, training configurations, metrics and model version metadata outside Git as appropriate.
@@ -88,7 +94,7 @@
 - [ ] Handle missing inputs, tool failures, invalid results and low-confidence cases.
 - [ ] Validate structured findings and evidence references before report generation.
 - [ ] Evaluate GPT/Claude or another suitable LLM for drafting from approved, de-identified structured findings.
-- [ ] Define a draft report schema: indication, comparison, technique, density, findings, assessment, reviewer-controlled management, limitations and review status.
+- [ ] Define a draft report schema: indication, comparison, technique, density, Findings, Impression, BI-RADS assessment, reviewer-controlled Recommended Follow-up, limitations and review status.
 - [ ] Preserve unknown values and prevent unsupported clinical details, findings or recommendations.
 - [ ] Enforce reviewer confirmation for BI-RADS 0/6; never infer known biopsy-proven malignancy from image prediction alone.
 - [ ] Implement human-review, revision, rejection and sign-off states for the research demonstration.
@@ -109,7 +115,7 @@
 - [ ] Implement draft report display, reviewer actions and evidence-linked chat.
 - [ ] Handle missing views, uncertain findings, failed analysis and unreviewed drafts in the interface.
 - [ ] Implement a configurable API client shared by desktop and mobile.
-- [ ] Package an Android APK with Buildozer and verify it on a physical device.
+- [ ] Package an Android APK with Buildozer and verify it on a physical device against the configurable PC API over authorized local Wi-Fi.
 - [ ] Test desktop/mobile usability, error handling and consistent results.
 
 ### Phase 10 — Medical imaging integration
@@ -134,7 +140,9 @@
 
 ## 2. Project Overview
 
-**Status:** Phase 1 requirements baseline documented; remaining research and review are open. Implementation and model validation are pending.
+**Status:** Phase 1 engineering planning baseline complete; external/full-text review gates remain open. Implementation and model validation are pending.
+
+**Phase 1 follow-up:** [Core paper appraisal](research/CORE_PAPER_APPRAISAL.md) · [Evaluation protocol](docs/requirements/EVALUATION_PROTOCOL.md) · [Proposal traceability](docs/requirements/PROPOSAL_TRACEABILITY.md).
 
 **Phase 1 deliverables:** [Requirements, target labels and MVP](docs/requirements/PHASE_1_REQUIREMENTS.md) · [Evidence review](research/PHASE_1_REVIEW.md) · [Architecture decisions and risks](docs/decisions/PHASE_1_DECISIONS.md). The desktop-first MVP includes density and lesion localization with a template-based research report; pathology-linked malignancy, BI-RADS research prediction, Android and PACS remain full-project deliverables.
 
@@ -489,10 +497,13 @@ Breast_Cancer_Mammogram_AI_Agent/
 |-- research/
 |   |-- REFERENCES.md
 |   |-- PHASE_1_REVIEW.md
-|   `-- ACR_V2025_MAMMOGRAPHY_REVIEW.md
+|   |-- ACR_V2025_MAMMOGRAPHY_REVIEW.md
+|   `-- CORE_PAPER_APPRAISAL.md
 |-- docs/
 |   |-- requirements/
-|   |   `-- PHASE_1_REQUIREMENTS.md
+|   |   |-- PHASE_1_REQUIREMENTS.md
+|   |   |-- EVALUATION_PROTOCOL.md
+|   |   `-- PROPOSAL_TRACEABILITY.md
 |   |-- architecture/ (planned)
 |   `-- decisions/
 |       `-- PHASE_1_DECISIONS.md
@@ -536,7 +547,7 @@ Local-only dataset directories, checkpoints, credentials and sensitive output ar
 | Detection | YOLO / detector baseline | Evaluate |
 | Transfer learning | Mammo-CLIP | Evaluate |
 | Agent orchestration | LangGraph | Planned |
-| Report drafting | Deterministic template; optional GPT or Claude | Template first; evaluate LLM |
+| Report drafting | Deterministic template; GPT or Claude integration | Template-first MVP; full-project LLM integration pending authorization/evaluation |
 | Backend | FastAPI | Planned |
 | Desktop and Android UI | Kivy / Buildozer | Planned |
 | PACS integration | Orthanc / DICOMweb | Planned |
