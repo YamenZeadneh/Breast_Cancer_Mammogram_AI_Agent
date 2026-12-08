@@ -9,7 +9,8 @@
 - [x] Define the intended users, research scope, intended use and explicit non-goals.
 - [ ] Study ACR BI-RADS terminology, breast density, masses, calcifications, CC/MLO views and screening workflow using primary sources.
   - [x] Document an initial clinical terminology summary in the [evidence review](research/PHASE_1_REVIEW.md).
-  - [ ] Complete ACR v2025 mammography lexicon and positioning review; obtain specialist feedback when available.
+  - [x] Complete public ACR v2025 mammography lexicon and positioning review: [review and verification plan](research/ACR_V2025_MAMMOGRAPHY_REVIEW.md).
+  - [ ] Obtain access to the full illustrated ACR manual and review clinical nuances; obtain individual specialist feedback when available.
 - [ ] Review the core papers in [research/REFERENCES.md](research/REFERENCES.md); verify citations before relying on them.
   - [x] Document the initial evidence-to-design review.
   - [ ] Complete full-text review and verify remaining core citations, including McKinney and later clinical studies.
@@ -47,6 +48,7 @@
 - [ ] Implement de-identification checks, private-tag policy, UID handling and burned-in identifier screening.
 - [ ] Handle photometric interpretation, orientation, laterality, display transforms and missing metadata.
 - [ ] Group bilateral CC/MLO views into a study; flag incomplete or inconsistent exams.
+- [ ] Implement human quality-review flags and deterministic view integrity checks per the [ACR review](research/ACR_V2025_MAMMOGRAPHY_REVIEW.md); preserve original geometry, and do not infer PNL without reliable calibration.
 - [ ] Implement breast-region cropping and coordinate mapping between original and processed images.
 - [ ] Compare raw/normalized baselines with optional CLAHE and pectoral muscle masking; retain methods only if supported by validation.
 - [ ] Implement PyTorch datasets, loaders, class imbalance handling and label-preserving augmentation.
@@ -86,7 +88,7 @@
 - [ ] Handle missing inputs, tool failures, invalid results and low-confidence cases.
 - [ ] Validate structured findings and evidence references before report generation.
 - [ ] Evaluate GPT/Claude or another suitable LLM for drafting from approved, de-identified structured findings.
-- [ ] Define a draft report schema: Findings, Impression, BI-RADS assessment and recommended follow-up for review.
+- [ ] Define a draft report schema: indication, comparison, technique, density, findings, assessment, reviewer-controlled management, limitations and review status.
 - [ ] Preserve unknown values and prevent unsupported clinical details, findings or recommendations.
 - [ ] Enforce reviewer confirmation for BI-RADS 0/6; never infer known biopsy-proven malignancy from image prediction alone.
 - [ ] Implement human-review, revision, rejection and sign-off states for the research demonstration.
@@ -150,7 +152,7 @@ The system is not a clinically validated diagnostic device and must not be used 
 | Specialized vision-model results | Breast density, lesion boxes, malignancy estimate and draft BI-RADS assessment |
 | Reviewer decisions | Reviewed research report with audit history |
 
-BI-RADS and malignancy are distinct targets. Draft assessment categories 1–5 are proposed only where supported by the implemented task; categories 0 and 6 require appropriate reviewer confirmation. Low-confidence or incomplete cases are routed for review. The LLM must not independently diagnose a mammogram or invent image findings.
+BI-RADS and malignancy are distinct targets. Draft assessment categories 1–5 are proposed only where supported by the implemented task; categories 0 and 6 require appropriate reviewer confirmation; category 0 distinguishes additional imaging from prior comparison, and category 6 requires documented biopsy evidence. Low-confidence or incomplete cases are routed for review. The LLM must not independently diagnose a mammogram or invent image findings.
 
 ## 3. Proposed System Architecture
 
@@ -486,7 +488,8 @@ Breast_Cancer_Mammogram_AI_Agent/
 |-- .gitignore
 |-- research/
 |   |-- REFERENCES.md
-|   `-- PHASE_1_REVIEW.md
+|   |-- PHASE_1_REVIEW.md
+|   `-- ACR_V2025_MAMMOGRAPHY_REVIEW.md
 |-- docs/
 |   |-- requirements/
 |   |   `-- PHASE_1_REQUIREMENTS.md
