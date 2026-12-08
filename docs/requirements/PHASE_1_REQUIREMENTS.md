@@ -18,7 +18,7 @@ Non-goals: autonomous diagnosis, patient-facing advice, screening deployment or 
 | T4 | Breast-level assessment | Dataset BI-RADS 1–5, radiologist assessment | VinDr-Mammo; research label prediction only, not final clinical assessment |
 | T5 | Draft report | Structured evidence and reviewer-approved edits; independent factuality rubric | Synthetic/authorized de-identified evidence; no clinical recommendations generated independently |
 
-Do not convert BI-RADS 4/5 to malignant or 1/2 to pathology-negative. Keep label provenance, dataset/version, unit, annotation source, unknown/missing state and historical lexicon version. No category 0 or 6 prediction from VinDr; reviewer-confirmed category 0 requires clinical reason, category 6 documented pathology. Technical failure produces a separate abstention state, not category 0. Do not aggregate lesion probability into a breast/exam cancer score without independent validation. If only lesion-level evidence exists, label it accordingly. No conflation of confidence and malignancy probability. T3/T4 may abstain if no eligible model.
+Do not convert BI-RADS 4/5 to malignant or 1/2 to pathology-negative. Keep label provenance, dataset/version, unit, annotation source, unknown/missing state and historical lexicon version. No category 0 or 6 prediction from VinDr; reviewer-confirmed category 0 requires a documented reason (additional imaging or prior comparison), category 6 documented pathology. Technical failure produces a separate abstention state, not category 0. Do not aggregate lesion probability into a breast/exam cancer score without independent validation. If only lesion-level evidence exists, label it accordingly. No conflation of confidence and malignancy probability. T3/T4 may abstain if no eligible model.
 
 ## 3. Functional requirements and tests
 
@@ -73,3 +73,7 @@ Privacy: [DICOM PS3.15 Annex E](https://dicom.nema.org/Medical/dicom/current/out
 Evaluation: [CLAIM 2024](https://doi.org/10.1148/ryai.240300), [calibration](https://proceedings.mlr.press/v70/guo17a.html), [selective prediction](https://proceedings.mlr.press/v97/geifman19a.html).
 Reporting: [Radiology LLM best practices](https://doi.org/10.1148/radiol.241516).
 See [research review](../../research/PHASE_1_REVIEW.md) and [architecture decisions](../decisions/PHASE_1_DECISIONS.md).
+
+## 8. ACR v2025 review addendum (2026-12-08)
+
+See [ACR v2025 mammography lexicon and positioning review](../../research/ACR_V2025_MAMMOGRAPHY_REVIEW.md) for primary-source traceability and planned CL-01–CL-12 verification cases. Distinguish clinical category 0 reasons from technical failure; never invent category 4 subtypes, descriptor attributes, cross-view matches or anatomical location. Keep raw historical labels and versioned mappings. A single-view FFDM mass candidate is not clinical confirmation. Keep human QC observations separate from deterministic integrity checks; physical PNL measurements require trustworthy calibration. Report structure adds indication, prior comparison and technique; management remains reviewer-controlled and research-only. Full manual access, specialist review and software permissions remain pending. No implementation or clinical validation is claimed.
