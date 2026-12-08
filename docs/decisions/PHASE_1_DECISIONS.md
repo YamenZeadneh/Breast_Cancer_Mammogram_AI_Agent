@@ -35,8 +35,12 @@
 | R7: no specialist or supervisor review | High | Record review as pending; no clinical validation claims |
 | R8: compute/data budget unavailable | Medium | Measure on actual hardware; baseline small models; defer complexity rather than fabricate performance |
 | R9: model pretraining overlap | High | Verify pretraining provenance, exclude overlapping cohorts or disclose invalid independent-test claim |
-| R10: original proposal unavailable | Medium | Reconcile requirements against original file before claiming complete proposal compliance |
+| R10: independent supervisor feedback unavailable | Medium | Original proposal content reconciled; obtain supervisor feedback before claiming approval |
 
 ## Next phase handoff
 
 Phase 2 can prepare local environment and synthetic fixtures once research scope is accepted; no authorized image acquisition until Phase 3. Remaining research reading, exact lexicon review, supervisor confirmation and scientific target finalization must not be represented as completed. Numeric performance thresholds, compute hardware, dataset-specific label mapping and external LLM selection remain provisional.
+
+## Phase 1 follow-up — 2026-12-08
+
+ADR-009: Original proposal traceability is documented in [PROPOSAL_TRACEABILITY.md](../requirements/PROPOSAL_TRACEABILITY.md); 103 is a student section number, not a mandatory port. Retain all full-project deliverables, including Android, local Wi-Fi demonstration and LLM integration. ADR-010: [Evaluation protocol](../requirements/EVALUATION_PROTOCOL.md) sets exploratory numeric design goals and precision rules; final cohort/hardware feasibility is a later gate and no clinical performance is asserted. ADR-011: Prefer UPMC-only Mammo-CLIP pretraining for VinDr comparisons only when provenance and licensing verify independence; otherwise exclude checkpoint. ADR-012: VinDr contains screening and diagnostic exams; stratify by indication if known and avoid screening-only generalization.
