@@ -112,7 +112,7 @@ Grad-CAM is an explanatory overlay, not a validated detector. Report lesion loca
 | P2 | [Clinical Validation of a Generative Artificial Intelligence Model for Chest Radiograph Reporting: A Multicohort Study](https://doi.org/10.1148/radiol.250568). Radiology, 2025. | Peer-reviewed; publisher; related modality | Report acceptability evaluation; do not transfer performance claims to mammography. |
 | P2 | [Generating patient-friendly radiology reports with a local large language model: expert evaluation of quality and readability](https://pubmed.ncbi.nlm.nih.gov/42957801/). European Radiology, 2026. | Peer-reviewed; publisher | Local processing and expert review; patient-facing simplification is a distinct task. |
 | P2 | [GPT-4.1 and Llama 3.3 70 fail to detect clinically relevant errors in radiology reports in zero-shot evaluation](https://pubmed.ncbi.nlm.nih.gov/42319406/). European Radiology, 2026. | Peer-reviewed; publisher | Limits of LLM-based self-checking. |
-| P1 | LangChain developers. [LangGraph workflows and agents](https://langchain-ai.github.io/langgraph/tutorials/workflows/). | Official developer docs; open | State, routing, deterministic checks and human approval. |
+| P1 | LangChain developers. [LangGraph workflows and agents](https://docs.langchain.com/oss/python/langgraph/workflows-agents). | Official developer docs; open | State, routing, deterministic checks and human approval. |
 | P1 | HHS. [Guidance Regarding Methods for De-identification of PHI](https://www.hhs.gov/hipaa/for-professionals/special-topics/de-identification/index.html). | Official US guidance; open | De-identification concepts; legal applicability depends on context. |
 | P2 | [Disparate privacy risks from medical AI](https://doi.org/10.1038/s41586-026-10688-0). Nature, 2026. | Peer-reviewed; open | Model privacy and disparate risks. |
 
@@ -135,3 +135,7 @@ Agent outputs must be traceable to validated structured findings. Reject unsuppo
 - [ ] Document abstention, external validation limits and human oversight.
 
 This is a curated reading library, not a systematic review, a clinical protocol or a claim of model performance.
+
+## Phase 1 citation audit — 2026-12-08
+
+See [core paper appraisal and source access log](CORE_PAPER_APPRAISAL.md) and [ACR review](ACR_V2025_MAMMOGRAPHY_REVIEW.md). The audit distinguishes full article inspection, abstracts/indexed passages, official documentation, and unavailable paid texts; no complete full-text review of all references is claimed. Add [MASAI 2025 screening performance](https://doi.org/10.1016/S2589-7500(24)00267-X), [Buderer sample-size planning](https://pubmed.ncbi.nlm.nih.gov/8870764/), and [Riley external validation sample size](https://www.bmj.com/content/384/bmj-2023-074821) for evaluation planning. See [protocol](../docs/requirements/EVALUATION_PROTOCOL.md). VinDr includes screening and diagnostic exams and its exam-level split does not independently prove patient disjointness. Some Mammo-CLIP variants include VinDr in pretraining; verify provenance before testing.
