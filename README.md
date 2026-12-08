@@ -6,13 +6,10 @@
 
 ### Phase 1 — Requirements and research
 
-- [ ] Define the intended users, research scope, intended use and explicit non-goals.
-- [ ] Study ACR BI-RADS terminology, breast density, masses, calcifications, CC/MLO views and screening workflow using primary sources.
-- [ ] Review the core papers in [research/REFERENCES.md](research/REFERENCES.md); verify citations before relying on them.
-- [ ] Define independent target labels for density, lesion localization, malignancy and BI-RADS assessment; specify the reference standard for each.
-- [ ] Specify functional requirements, privacy requirements, performance targets and acceptance criteria.
-- [ ] Decide which tasks belong in the minimum viable prototype (MVP) and which remain optional.
-- [ ] Audit the preliminary architecture and record major decisions and unresolved risks in `docs/`.
+- [ ] Complete clinical reading: ACR v2025 mammography lexicon, CC/MLO positioning and screening workflow; obtain specialist feedback when available.
+- [ ] Complete full-text review and verify remaining core citations in [research/REFERENCES.md](research/REFERENCES.md), including McKinney and the later clinical studies; update [evidence review](research/PHASE_1_REVIEW.md).
+- [ ] Reconcile the provisional requirements and MVP with the original proposal and supervisor feedback.
+- [ ] Finalize scientific performance targets, sample-size plan and hardware-specific timing goal after the dataset/hardware audit and before final evaluation.
 
 ### Phase 2 — Development environment and repository
 
@@ -125,7 +122,9 @@
 
 ## 2. Project Overview
 
-**Status:** Planning and research; implementation and model validation are pending.
+**Status:** Phase 1 requirements baseline documented; remaining research and review are open. Implementation and model validation are pending.
+
+**Phase 1 deliverables:** [Requirements, target labels and MVP](docs/requirements/PHASE_1_REQUIREMENTS.md) · [Evidence review](research/PHASE_1_REVIEW.md) · [Architecture decisions and risks](docs/decisions/PHASE_1_DECISIONS.md). The desktop-first MVP includes density and lesion localization with a template-based research report; pathology-linked malignancy, BI-RADS research prediction, Android and PACS remain full-project deliverables.
 
 An independent academic Medical AI research prototype for analyzing screening mammograms. Specialized computer-vision models extract evidence, and an AI agent orchestrates the analysis and drafts a structured report for human review.
 
@@ -153,7 +152,7 @@ flowchart TB
     Mobile["Android client (Kivy)"]
     Reviewer["Human reviewer"]
     API["FastAPI backend"]
-    Ingest["Study ingestion and validation"]
+    Ingest["Authorized input and privacy validation"]
     Preprocess["DICOM preprocessing"]
     Agent["LangGraph orchestration"]
     Density["Density model"]
@@ -162,7 +161,8 @@ flowchart TB
     Prior["Prior-study comparison"]
     Assessment["Assessment and uncertainty policy"]
     Validation["Structured evidence validator"]
-    LLM["LLM report drafting"]
+    Template["Deterministic report template"]
+    LLM["Optional LLM drafting"]
     Review["Draft and review service"]
     Store[("Research metadata and artifacts")]
     PACS["Orthanc PACS sandbox"]
@@ -182,14 +182,16 @@ flowchart TB
     Cancer --> Assessment
     Prior --> Assessment
     Assessment --> Validation
-    Validation --> LLM
+    Validation --> Template
+    Template --> Review
+    Template --> LLM
     Validation --> Review
     LLM --> Review
     Review <--> Store
     Review --> API
 ```
 
-The evidence validator gates report drafting. The review service also accepts structured results when text generation fails or an abstention requires human review.
+The evidence validator gates template drafting and optional LLM drafting. The review service also accepts structured results when text generation fails or an abstention requires human review. Any generated or revised draft must pass evidence consistency checks before approval; technical failures are not BI-RADS 0.
 
 ## 4. Data Flow and AI Workflow
 
@@ -224,7 +226,7 @@ flowchart TD
     Run --> Evidence["Collect structured findings and evidence"]
     Evidence --> Gate{"Complete enough, valid and confident?"}
     Gate -->|No| Abstain["Record abstention and reason"]
-    Gate -->|Yes| Draft["Generate evidence-grounded draft"]
+    Gate -->|Yes| Draft["Generate deterministic template; optional LLM draft"]
     Draft --> Verify{"Report consistent with evidence?"}
     Verify -->|No| Abstain
     Verify -->|Yes| Review["Pending human review"]
@@ -293,7 +295,11 @@ classDiagram
     class PriorComparisonTool
     class ToolResult {
         +model_version: str
-        +confidence: float
+        +target_unit: str
+        +target_ref: str
+        +reference_standard: str
+        +calibration_version: str
+        +failure_code: str
         +status: str
     }
     class Finding {
@@ -354,7 +360,7 @@ sequenceDiagram
     UI->>API: Submit study
     API->>D: Validate and preprocess
     alt Unsupported or invalid input
-        D-->>API: Validation failure
+        D-->>API: Input/privacy validation failure
         API-->>UI: Error or review required
     else Valid input
         D-->>API: Prepared study
@@ -366,7 +372,7 @@ sequenceDiagram
         alt Abstention or tool failure
             A->>S: Save available results and review flag
         else Validated evidence
-            A->>L: Draft from de-identified findings
+            A->>L: Template draft from validated facts; optional LLM
             L-->>A: Draft report
             A->>A: Check report consistency
             A->>S: Save results and pending draft or review flag
@@ -427,6 +433,11 @@ erDiagram
         string result_id PK
         string analysis_id FK
         string model_version_id FK
+        string target_unit
+        string target_ref
+        string reference_standard
+        string calibration_version
+        string failure_code
         string status
     }
     FINDING {
@@ -441,6 +452,7 @@ erDiagram
         string analysis_id FK
         string assessment
         string content_ref
+        int revision
         string status
     }
     REVIEW {
@@ -456,18 +468,21 @@ This initial schema treats FINDING as an image-localized finding. Study/breast-l
 
 ## 7. Proposed Repository Structure
 
-Only README, the existing .gitignore and research bibliography are currently present. The remaining paths below are planned.
+README, .gitignore, research bibliography and Phase 1 documentation are present. Implementation paths below are planned.
 
 ```text
 Breast_Cancer_Mammogram_AI_Agent/
 |-- README.md
 |-- .gitignore
 |-- research/
-|   `-- REFERENCES.md
+|   |-- REFERENCES.md
+|   `-- PHASE_1_REVIEW.md
 |-- docs/
 |   |-- requirements/
-|   |-- architecture/
+|   |   `-- PHASE_1_REQUIREMENTS.md
+|   |-- architecture/ (planned)
 |   `-- decisions/
+|       `-- PHASE_1_DECISIONS.md
 |-- configs/
 |-- src/
 |   `-- mammogram_ai/
@@ -508,7 +523,7 @@ Local-only dataset directories, checkpoints, credentials and sensitive output ar
 | Detection | YOLO / detector baseline | Evaluate |
 | Transfer learning | Mammo-CLIP | Evaluate |
 | Agent orchestration | LangGraph | Planned |
-| Report drafting | GPT or Claude | Evaluate |
+| Report drafting | Deterministic template; optional GPT or Claude | Template first; evaluate LLM |
 | Backend | FastAPI | Planned |
 | Desktop and Android UI | Kivy / Buildozer | Planned |
 | PACS integration | Orthanc / DICOMweb | Planned |
