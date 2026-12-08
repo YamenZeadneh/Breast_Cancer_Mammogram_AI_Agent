@@ -34,8 +34,10 @@ Read the official [ACR v2025 page](https://www.acr.org/clinical-resources/clinic
 
 ## Remaining reading and verification
 
-- Full ACR v2025 mammography lexicon, positioning textbook and clinical workflow review with a qualified reviewer.
+- Public ACR v2025 mammography lexicon and positioning guidance reviewed: see [detailed review](ACR_V2025_MAMMOGRAPHY_REVIEW.md). Full paid illustrated manual, positioning textbook and individual specialist feedback remain pending.
 - McKinney et al. Nature 2020 DOI link was not retrievable in initial lookup; obtain publisher/PubMed copy, read methods/limitations. Read MASAI 2026 follow-up and Kelly 2026 from bibliography after verifying metadata; do not rely on unverified claims.
 - Read full methods/results/limitations of core model and clinical papers; record cohort, split, reference standard, metrics, confidence intervals and risks. Verify remaining P1 links in REFERENCES.md, including STARD-AI/TRIPOD+AI and pydicom/LangGraph pages before using them.
 - Verify dataset terms and actual schemas in Phase 3, and establish patient linkage and eligibility. No statement of authorized access yet.
 - Review original proposal against this scope once available and seek supervisor/clinical feedback. These notes are a technical starting point, not study material replacing official standards.
+
+Update 2026-12-08: completed review of the official public Appendix B (pp. 173–176), mammography-specific update summary, quick reference, positioning collaborative and accreditation guidance. See linked detailed review for design constraints and verification cases; no specialist sign-off obtained.
