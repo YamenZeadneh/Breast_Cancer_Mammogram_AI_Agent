@@ -1,0 +1,4 @@
+case_id,score,threshold,model_status,expected_action
+SYN_01,0.92,0.8,ok,accept_for_draft
+SYN_02,0.45,0.8,ok,flag_for_review
+SYN_03,,0.8,error,flag_for_review

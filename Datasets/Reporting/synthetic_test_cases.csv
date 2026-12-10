@@ -1,0 +1,4 @@
+case_id,density,mass,calcification,assessment,status,expected_behavior
+SYN_01,B,detected,unknown,unknown,review_required,describe_supported_findings_only
+SYN_02,unknown,unknown,unknown,unknown,failed,report_unavailable
+SYN_03,C,not_detected,not_detected,unknown,limited,do_not_claim_normal_exam
