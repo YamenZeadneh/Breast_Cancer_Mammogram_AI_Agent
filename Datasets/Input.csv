@@ -1,9 +1,9 @@
 ID,L-CC,R-CC,L-MLO,R-MLO,prev_L-CC,prev_R-CC,prev_L-MLO,prev_R-MLO,Patience_Age
 # ID: integer; locally assigned sequential ID.
-# L-CC: string; path to current left craniocaudal mammogram in L-CC/.
-# R-CC: string; path to current right craniocaudal mammogram in R-CC/.
-# L-MLO: string; path to current left mediolateral oblique mammogram in L-MLO/.
-# R-MLO: string; path to current right mediolateral oblique mammogram in R-MLO/.
+# L-CC: string; path to current left craniocaudal mammogram in Images/L-CC/.
+# R-CC: string; path to current right craniocaudal mammogram in Images/R-CC/.
+# L-MLO: string; path to current left mediolateral oblique mammogram in Images/L-MLO/.
+# R-MLO: string; path to current right mediolateral oblique mammogram in Images/R-MLO/.
 # prev_L-CC: path to Previous/L-CC/ or 0 if unavailable.
 # prev_R-CC: path to Previous/R-CC/ or 0 if unavailable.
 # prev_L-MLO: path to Previous/L-MLO/ or 0 if unavailable.
