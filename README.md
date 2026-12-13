@@ -4,33 +4,37 @@
 
 ```mermaid
 flowchart TD
-    A["Datasets/ — Input.csv + Output.csv + images"] --> B["image_processing.py"]
-    B --> C["processed_image_dataset/"]
-    C --> D["computer_vision.py"]
-    D --> E["processed_input.csv"]
-    D --> F["processed_output.csv"]
-    E --> G["machine_learning.py"]
-    F --> G
-    G --> H["Trained ML Model"]
-    M["main.py"] -.-> B
-    M -.-> D
-    M -.-> G
+    S["Model_Preparation.sh — Orchestrator"] --> A["Read Datasets/ — Input.csv + Output.csv"]
+    A --> B["Create processed_image_dataset/ structure"]
+    B --> C["For each available image: image_processing.py"]
+    C --> D["Save processed image and update CSV paths"]
+    D --> E{"More images?"}
+    E -->|Yes| C
+    E -->|No| F["processed_image_dataset/"]
+    F --> G["computer_vision.py"]
+    G --> H["processed_input.csv"]
+    G --> I["processed_output.csv"]
+    H --> J["machine_learning.py"]
+    I --> J
+    J --> K["Trained ML Model"]
+    S -.-> G
+    S -.-> J
 ```
 
 ## Model_Preparation/
 
 | File | Purpose |
 | --- | --- |
-| `main.py` | Runs all three stages and manages generated folders and files. |
-| `image_processing.py` | Reads Input.csv and Output.csv, processes their images and creates processed_image_dataset/ with updated paths. |
-| `computer_vision.py` | Converts processed images into descriptions/features and generates processed_input.csv and processed_output.csv. |
-| `machine_learning.py` | Matches the two CSVs by ID, trains on input features and verified output targets, evaluates and saves the model. |
+| `Model_Preparation.sh` | Creates the dataset structure, iterates over image paths, calls Python scripts, saves processed images/updated CSVs and runs the training stages in order. |
+| `image_processing.py` | Receives one image and returns its processed version and coordinate transform; does not manage dataset folders or CSVs. |
+| `computer_vision.py` | Reads processed_image_dataset/ and generates processed_input.csv and processed_output.csv from image descriptions/features. |
+| `machine_learning.py` | Matches both CSVs by ID, trains on input features and verified output targets, evaluates and saves the model. |
 
 ## Generated files
 
-- `processed_image_dataset/`: same structure as Datasets/ (Input.csv, Output.csv, Images/, Previous/, Heatmap/), with processed images, aligned annotations and updated paths.
+- `processed_image_dataset/`: created by Model_Preparation.sh; mirrors Datasets/ (Input.csv, Output.csv, Images/, Previous/, Heatmap/) with processed images, aligned annotations and updated paths.
 - `processed_input.csv`: same fields as Input.csv, replacing current and previous image paths with descriptions/features; preserves ID, age and missing-prior value 0.
-- `processed_output.csv`: same fields as Output.csv, replacing reference heatmap paths with descriptions/spatial features of the corresponding verified reference heatmaps, when available.
+- `processed_output.csv`: same fields as Output.csv, replacing reference heatmap paths with descriptions/spatial features of verified reference heatmaps, when available.
 - Trained ML model and fitted feature encoder.
 
-Output-side descriptions are training targets, never input features. Missing reference heatmaps stay unknown. Split by patient before fitting any learned stage; keep original Datasets/ unchanged.
+Output-side descriptions are training targets, never input features. Missing reference heatmaps stay unknown. Apply the corresponding spatial transforms to reference heatmaps and boxes without independently enhancing their intensities. Split by patient before fitting any learned stage; keep original Datasets/ unchanged.
