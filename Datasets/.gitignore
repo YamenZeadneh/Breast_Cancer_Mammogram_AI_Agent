@@ -1,0 +1,7 @@
+# Local TCIA downloads and generated image files
+Sources/local/
+Images/**/*.dcm
+Images/**/*.part
+Heatmap/**/*.png
+Heatmap/**/*.part
+*.part

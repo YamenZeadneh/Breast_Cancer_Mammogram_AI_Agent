@@ -18,3 +18,7 @@ Source branch: main, commit de7291750d85c1a903d54e37289a016aaf5858c8.
 CBIS-DDSM (Sawyer-Lee et al.), TCIA: https://www.cancerimagingarchive.net/collection/cbis-ddsm/ ; DOI https://doi.org/10.7937/K9/TCIA.2016.7O02S9CY ; CC BY 3.0 https://creativecommons.org/licenses/by/3.0/ . Legacy metadata was selected from semantic-mammo mass and calcification train_0.csv; archived metadata and original source notes under Legacy_main/ preserve lineage. Paths are intermediate source paths and must be matched against the official files. Use the TCIA NBIA Data Retriever for selected mammograms and ROI images/masks. VinDr-Mammo requires a DUA and is not included.
 
 No images, ages, coordinates, prior exams or clinical labels have been fabricated.
+
+## Local completion
+
+Run [download_images.py](download_images.py) following [DOWNLOAD.md](DOWNLOAD.md). The counts above describe the initial metadata import, not subsequent local downloads.
