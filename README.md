@@ -4,42 +4,58 @@
 
 ```mermaid
 flowchart TD
-    subgraph Training["1. Training Pipeline — train.py"]
-        A["Input.csv + verified reference labels"] --> B["Match by ID and split by patient"]
-        B --> C["preprocessing.py"]
-        C --> D["Train density, mass, calcification and BI-RADS models"]
-        D --> E["Validate and calibrate"]
-        E --> F["Freeze models and evaluate on test set"]
-        F --> G["Saved models (.pth) + configuration"]
+    subgraph Training["1. Model_Preparation/"]
+        A["Datasets/ — Input.csv + Output.csv + images"] --> B["main.py"]
+        B --> C["dataset_processing.py"]
+        C --> D["image_processing.py"]
+        D --> E["processed_dataset/"]
+        E --> F["computer_vision.py"]
+        F --> G["processed_output.csv — descriptions + reference labels"]
+        G --> H["machine_learning.py"]
+        H --> I["Trained ML model + feature encoder"]
     end
-    subgraph Inference["2. Inference Pipeline — main.py"]
-        H["New mammograms + age + optional priors"] --> I["preprocessing.py"]
-        I --> J["Load trained models and predict"]
-        J --> K["Density + masses + calcifications"]
-        K --> L["compare_views.py"]
-        L --> M["birads.py"]
-        M --> N["confidence.py"]
-        N --> O["generate_report.py"]
-        O --> P["Predicted results CSV + Heatmap/"]
+    subgraph Inference["2. Model_Usage/"]
+        J["New mammograms + optional priors"] --> K["main.py"]
+        K --> L["Shared image_processing.py"]
+        L --> M["Shared computer_vision.py"]
+        M --> N["Load model and predict"]
+        N --> O["Predictions.csv + generated heatmaps"]
     end
-    G --> J
+    I --> N
 ```
 
-## Files
+## 1. Model_Preparation/
 
 | File | Purpose |
 | --- | --- |
-| `train.py` | Trains, validates and saves the models; evaluates on held-out patients. |
-| `main.py` | Loads saved models and runs inference without retraining. |
-| `preprocessing.py` | Shared image preparation for both pipelines. |
-| `density.py` | Defines the breast density classifier. |
-| `mass_detection.py` | Defines the mass localization model. |
-| `calcification.py` | Defines the calcification localization model. |
-| `compare_views.py` | Compares current views and available prior exams. |
-| `birads.py` | Estimates breast-level BI-RADS where supported. |
-| `confidence.py` | Flags uncertain or unsupported predictions. |
-| `generate_report.py` | Exports the selected output fields and heatmaps. |
+| `main.py` | Runs all preparation stages and creates the generated folders, CSVs and model artifacts. |
+| `dataset_processing.py` | Reads Input.csv and Output.csv, matches IDs, calls image_processing.py, and writes processed_dataset/. |
+| `image_processing.py` | Prepares mammograms and preserves the coordinate transformations needed for annotations. |
+| `computer_vision.py` | Extracts reproducible descriptions/features from processed mammograms and writes processed_output.csv. |
+| `machine_learning.py` | Encodes descriptions, trains and evaluates the ML model against verified reference labels, and saves the model and encoder. |
 
-Training uses verified reference annotations in the [dataset](Datasets/), matched by ID; `Output.csv` is the reference schema, not a source of labels until populated and verified. Inference writes separate predictions rather than overwriting reference labels. Heatmaps are generated, not assumed ground truth.
+### Generated files
 
-Python · PyTorch · OpenCV · pydicom · [requirements.txt](requirements.txt). Research only.
+```text
+processed_dataset/
+├── Input.csv
+├── Output.csv
+├── Images/       (L-CC, R-CC, L-MLO, R-MLO)
+├── Previous/     (L-CC, R-CC, L-MLO, R-MLO)
+├── Heatmap/      (L-CC, R-CC, L-MLO, R-MLO)
+└── processed_output.csv
+```
+
+processed_dataset mirrors Datasets, with processed mammograms, updated relative paths and aligned reference annotations/heatmaps where available. Missing previous images remain 0. Original Datasets is unchanged.
+
+processed_output.csv keeps the Output.csv reference fields (ID, densities, masses, calcifications, BI-RADS, comparison), replacing the four heatmap path fields with L-CC_Description, R-CC_Description, L-MLO_Description and R-MLO_Description. Descriptions are derived from the processed input mammograms, not reference heatmaps.
+
+ML uses the descriptions as features and the verified reference fields as targets, not as input features. Split by patient before fitting any learned preprocessing, CV or ML stage. Reference annotations must be available before training.
+
+## 2. Model_Usage/
+
+| File | Purpose |
+| --- | --- |
+| `main.py` | Runs the shared image processing and CV stages on new images, loads the saved model, and exports predictions separately. |
+
+The inference path reuses the training image processing, CV extractor and saved feature encoder without retraining. Localization and heatmaps require spatial CV outputs; a textual description alone cannot produce reliable lesion coordinates. Research only.
