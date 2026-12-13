@@ -1,5 +1,9 @@
 # Mammogram Analysis — Python
 
+## Dataset scope
+
+Development is limited to 100 VinDr-Mammo examinations (400 mammograms) because the project owner's current desktop computer is insufficient for the full dataset. Estimated raw subset size: 7–7.3 GB. See [dataset size and hardware limitations](Datasets/README.md).
+
 ## Architecture (planned)
 
 ```mermaid

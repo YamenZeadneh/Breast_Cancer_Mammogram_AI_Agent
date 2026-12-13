@@ -208,13 +208,13 @@ def write_tables(tables):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--limit", type=int, default=None,
-                        help="Maximum exams, for a small test download")
+    parser.add_argument("--limit", type=int, default=100,
+                        help="Maximum exams (default 100; range 1-100)")
     parser.add_argument("--split", choices=["training", "test", "all"], default="all")
     parser.add_argument("--csv-only", action="store_true", help="Generate annotation tables without downloading DICOMs or rendering heatmap files")
     args = parser.parse_args()
-    if args.limit is not None and args.limit < 1:
-        parser.error("--limit must be positive")
+    if not 1 <= args.limit <= 100:
+        parser.error("--limit must be between 1 and 100 due to desktop resource limits")
     username = input("PhysioNet username: ").strip()
     password = getpass.getpass("PhysioNet password: ")
     manager = HTTPPasswordMgrWithDefaultRealm()
