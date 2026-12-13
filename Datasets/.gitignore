@@ -5,3 +5,6 @@ Images/**/*.part
 Heatmap/**/*.png
 Heatmap/**/*.part
 *.part
+
+# Restricted VinDr images, annotation CSVs and derived outputs
+/VinDr/
