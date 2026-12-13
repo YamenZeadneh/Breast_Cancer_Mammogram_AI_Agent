@@ -10,3 +10,16 @@ ID,L-CC,R-CC,L-MLO,R-MLO,prev_L-CC,prev_R-CC,prev_L-MLO,prev_R-MLO,Patience_Age
 # prev_R-MLO: path to Previous/R-MLO/ or 0 if unavailable.
 # Patience_Age: integer; age in years; round up by one year if birth month is after June (requested convention).
 # All image paths are relative to the Datasets directory.
+# Imported metadata only; image paths are planned destinations (files not downloaded). See Sources/IMPORT_STATUS.md before use.
+1,Images/L-CC/1.dcm,Images/R-CC/1.dcm,Images/L-MLO/1.dcm,Images/R-MLO/1.dcm,0,0,0,0,
+2,Images/L-CC/2.dcm,Images/R-CC/2.dcm,Images/L-MLO/2.dcm,Images/R-MLO/2.dcm,0,0,0,0,
+3,Images/L-CC/3.dcm,Images/R-CC/3.dcm,Images/L-MLO/3.dcm,Images/R-MLO/3.dcm,0,0,0,0,
+4,Images/L-CC/4.dcm,Images/R-CC/4.dcm,Images/L-MLO/4.dcm,Images/R-MLO/4.dcm,0,0,0,0,
+5,Images/L-CC/5.dcm,Images/R-CC/5.dcm,Images/L-MLO/5.dcm,Images/R-MLO/5.dcm,0,0,0,0,
+6,Images/L-CC/6.dcm,Images/R-CC/6.dcm,Images/L-MLO/6.dcm,Images/R-MLO/6.dcm,0,0,0,0,
+7,Images/L-CC/7.dcm,Images/R-CC/7.dcm,Images/L-MLO/7.dcm,Images/R-MLO/7.dcm,0,0,0,0,
+8,Images/L-CC/8.dcm,Images/R-CC/8.dcm,Images/L-MLO/8.dcm,Images/R-MLO/8.dcm,0,0,0,0,
+9,Images/L-CC/9.dcm,Images/R-CC/9.dcm,Images/L-MLO/9.dcm,Images/R-MLO/9.dcm,0,0,0,0,
+10,Images/L-CC/10.dcm,Images/R-CC/10.dcm,Images/L-MLO/10.dcm,Images/R-MLO/10.dcm,0,0,0,0,
+11,Images/L-CC/11.dcm,Images/R-CC/11.dcm,Images/L-MLO/11.dcm,Images/R-MLO/11.dcm,0,0,0,0,
+12,Images/L-CC/12.dcm,Images/R-CC/12.dcm,Images/L-MLO/12.dcm,Images/R-MLO/12.dcm,0,0,0,0,
