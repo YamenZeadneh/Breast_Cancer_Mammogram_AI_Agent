@@ -4,9 +4,9 @@
 
 ```mermaid
 flowchart TD
-    subgraph P3["3. CV_Model_Preparation/"]
+    subgraph P3["3. Computer_Vision_Model_Preparation/"]
         A3["Four mammogram views + verified descriptions"] --> B3["train_computer_vision.py"]
-        B3 --> C3["cv_model.pth"]
+        B3 --> C3["computer_vision_model.pth"]
     end
     subgraph P1["1. Model_Preparation/"]
         S["Model_Preparation.sh"] --> A["Datasets/ — Input.csv + Output.csv"]
@@ -36,7 +36,7 @@ flowchart TD
 | --- | --- |
 | `Model_Preparation.sh` | Creates folders, loops over images, updates CSV paths and runs the Python stages in order; requires an already trained CV model. |
 | `image_processing.py` | Receives one image and returns its processed version and coordinate transform. |
-| `computer_vision.py` | Loads cv_model.pth, describes the processed current/available prior images and generates processed_input.csv and processed_output.csv. |
+| `computer_vision.py` | Loads computer_vision_model.pth, describes the processed current/available prior images and generates processed_input.csv and processed_output.csv. |
 | `machine_learning.py` | Matches both CSVs by ID, trains on input features and verified output targets, evaluates and saves the model. |
 
 ### Generated files
@@ -50,7 +50,7 @@ flowchart TD
 
 Design deferred.
 
-## 3. CV_Model_Preparation/
+## 3. Computer_Vision_Model_Preparation/
 
 An independent training pipeline, run before Model_Preparation when a new CV model is needed.
 
@@ -58,9 +58,9 @@ An independent training pipeline, run before Model_Preparation when a new CV mod
 | --- | --- |
 | `train_computer_vision.py` | Trains an image-to-description model using four mammogram views (L-CC, R-CC, L-MLO, R-MLO) and their verified descriptions. Uses the same image preprocessing as the first pipeline. |
 
-**Input:** four-view mammograms paired with verified descriptions (proposed CV_Descriptions.csv, not yet available).
+**Input:** four-view mammograms paired with verified descriptions (proposed Computer_Vision_Descriptions.csv, not yet available).
 
-**Output:** `cv_model.pth` and its required configuration/tokenizer.
+**Output:** `computer_vision_model.pth` and its required configuration/tokenizer.
 
 The current Output.csv has structured findings but no free-text image descriptions. Verified structured labels may be converted to supported template descriptions instead of collecting free-text reports. Prior exams are processed as separate view groups; absent views remain explicitly missing.
 
