@@ -6,7 +6,7 @@ ID,L_Density,R_Density,Masses,Calcifications,L_BIRADS,R_BIRADS,Comparison,L-CC_H
 # Calcifications: JSON array of detected calcification regions with view and bounding box coordinates.
 # L_BIRADS: integer; left breast research assessment when supported.
 # R_BIRADS: integer; right breast research assessment when supported.
-# Comparison: string; comparison with available previous images or unavailable.
+# Comparison: string; previous exam results for display alongside current results if previous images are provided; otherwise unavailable. Assembled by the application, not predicted as a separate ML target.
 # L-CC_Heatmap: path to heatmap in Heatmap/L-CC/.
 # R-CC_Heatmap: path to heatmap in Heatmap/R-CC/.
 # L-MLO_Heatmap: path to heatmap in Heatmap/L-MLO/.

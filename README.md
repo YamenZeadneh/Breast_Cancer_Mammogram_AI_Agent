@@ -33,6 +33,8 @@ flowchart TD
         UC --> UM["ML model prediction"]
         UM --> UR["Render four heatmaps from predicted spatial descriptions"]
         UR --> UO["Display all Output.csv fields"]
+        UR --> CP["Comparison — display prior results if provided"]
+        CP --> UO
     end
     C3 --> G
     C3 --> UC
@@ -46,7 +48,7 @@ flowchart TD
 | `Model_Preparation.sh` | Creates folders, loops over images, updates CSV paths and runs the Python stages in order; requires an already trained CV model. |
 | `image_processing.py` | Receives one image and returns its processed version and coordinate transform. |
 | `computer_vision.py` | Loads computer_vision_model.pth, describes the processed current/available prior images and reference heatmaps independently and generates processed_input.csv and processed_output.csv. |
-| `machine_learning.py` | Matches both CSVs by ID, trains on input features and verified output targets, evaluates and saves the model. |
+| `machine_learning.py` | Matches both CSVs by ID, trains on input features and verified output targets (excluding Comparison, which is assembled by the application), evaluates and saves the model. |
 
 ### Generated files
 
@@ -65,14 +67,14 @@ A user-friendly application that runs both trained models without retraining.
 - Four optional previous mammograms: prev_L-CC, prev_R-CC, prev_L-MLO, prev_R-MLO; missing images are represented as 0.
 - Patience_Age (integer years, following the existing Input.csv convention).
 
-**Internal workflow:** preprocess each image using the shared image_processing.py; convert mammograms to descriptions using computer_vision.py and computer_vision_model.pth; use the trained ML model and fitted feature encoder to predict output fields; render heatmaps from predicted spatial descriptions, aligned with the original images. Pass ID through unchanged and age to the ML model; preserve missing-prior indicators.
+**Internal workflow:** preprocess each image using the shared image_processing.py; convert mammograms to descriptions using computer_vision.py and computer_vision_model.pth; use the trained ML model and fitted feature encoder to predict output fields; render heatmaps from predicted spatial descriptions, aligned with the original images. Pass ID through unchanged and age to the ML model; preserve missing-prior indicators. If previous images are provided, run the same analysis separately for the available prior exam and display its results alongside the current exam under Comparison. Do not invent missing prior views or prior age; mark unsupported outputs unavailable. No automatic change detection or temporal assessment is performed.
 
 **Results screen (Output.csv):**
 - ID
 - L_Density, R_Density
 - Masses, Calcifications
 - L_BIRADS, R_BIRADS
-- Comparison (unavailable if no prior exam supports comparison)
+- Comparison (previous exam results only, displayed alongside current results when previous images are provided; otherwise unavailable)
 - L-CC_Heatmap, R-CC_Heatmap, L-MLO_Heatmap, R-MLO_Heatmap (display the generated images and retain their paths)
 
 The interface hides internal CSV processing and model details from the user. Predictions are research-only, not a clinical diagnosis; unsupported outputs are marked unavailable. Do not overwrite reference dataset labels. GUI framework is not yet selected.
