@@ -5,7 +5,8 @@
 ```mermaid
 flowchart TD
     subgraph P3["3. Computer_Vision_Model_Preparation/"]
-        A3["Four mammogram views + verified descriptions"] --> B3["train_computer_vision.py"]
+        A3["cv_input.csv — 4 mammograms + 4 heatmaps"] --> B3["train_computer_vision.py"]
+        D3["cv_output.csv — 8 reference descriptions"] --> B3
         B3 --> C3["computer_vision_model.pth"]
     end
     subgraph P1["1. Model_Preparation/"]
@@ -36,7 +37,7 @@ flowchart TD
 | --- | --- |
 | `Model_Preparation.sh` | Creates folders, loops over images, updates CSV paths and runs the Python stages in order; requires an already trained CV model. |
 | `image_processing.py` | Receives one image and returns its processed version and coordinate transform. |
-| `computer_vision.py` | Loads computer_vision_model.pth, describes the processed current/available prior images and generates processed_input.csv and processed_output.csv. |
+| `computer_vision.py` | Loads computer_vision_model.pth, describes the processed current/available prior images and reference heatmaps independently and generates processed_input.csv and processed_output.csv. |
 | `machine_learning.py` | Matches both CSVs by ID, trains on input features and verified output targets, evaluates and saves the model. |
 
 ### Generated files
@@ -56,12 +57,12 @@ An independent training pipeline, run before Model_Preparation when a new CV mod
 
 | File | Purpose |
 | --- | --- |
-| `train_computer_vision.py` | Trains an image-to-description model using four mammogram views (L-CC, R-CC, L-MLO, R-MLO) and their verified descriptions. Uses the same image preprocessing as the first pipeline. |
+| `train_computer_vision.py` | Trains an image-to-description model on mammogram images and reference heatmap images paired with their own descriptions. Uses the corresponding image preprocessing and processes each image independently or masks cross-image access to prevent target leakage. |
 
-**Input:** four-view mammograms paired with verified descriptions (proposed Computer_Vision_Descriptions.csv, not yet available).
+**Input:** [cv_input.csv](Datasets/cv_input.csv) (ID + four mammogram paths + four heatmap paths) and [cv_output.csv](Datasets/cv_output.csv) (ID + eight corresponding verified descriptions), matched by ID. Both files initially contain headers and documentation only.
 
 **Output:** `computer_vision_model.pth` and its required configuration/tokenizer.
 
-The current Output.csv has structured findings but no free-text image descriptions. Verified structured labels may be converted to supported template descriptions instead of collecting free-text reports. Prior exams are processed as separate view groups; absent views remain explicitly missing.
+Each mammogram and each reference heatmap is mapped to its own description. Heatmap descriptions should encode spatial coordinates and region geometry for later rendering in Model_Usage; ordinary text alone cannot reconstruct the original heatmap exactly. Prior images may be described by the same mammogram encoder. Missing reference annotations remain unknown.
 
-Split by patient across all pipelines before fitting any model. Generate downstream ML training features using out-of-fold CV predictions or a separate CV-training cohort. Keep validation/test patients out of CV training and reference labels/heatmaps out of CV inputs. Preserve spatial information for localization. Research only.
+Split by patient across all pipelines before fitting any model. Generate downstream ML training features using out-of-fold CV predictions or a separate CV-training cohort. Keep validation/test patients out of CV training. Reference heatmaps may be inputs only to their own image-to-description task, never to mammogram description or downstream diagnostic input features. Preserve spatial information for localization. Research only.

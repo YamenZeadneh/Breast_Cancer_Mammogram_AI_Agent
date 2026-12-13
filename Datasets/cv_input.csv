@@ -1,0 +1,11 @@
+ID,L-CC,R-CC,L-MLO,R-MLO,L-CC_Heatmap,R-CC_Heatmap,L-MLO_Heatmap,R-MLO_Heatmap
+# ID: integer; matches the corresponding row in cv_output.csv.
+# L-CC: path to the mammogram in Images/L-CC/.
+# R-CC: path to the mammogram in Images/R-CC/.
+# L-MLO: path to the mammogram in Images/L-MLO/.
+# R-MLO: path to the mammogram in Images/R-MLO/.
+# L-CC_Heatmap: path to the reference heatmap in Heatmap/L-CC/; empty if unavailable.
+# R-CC_Heatmap: path to the reference heatmap in Heatmap/R-CC/; empty if unavailable.
+# L-MLO_Heatmap: path to the reference heatmap in Heatmap/L-MLO/; empty if unavailable.
+# R-MLO_Heatmap: path to the reference heatmap in Heatmap/R-MLO/; empty if unavailable.
+# Paths are relative to Datasets/.

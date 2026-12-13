@@ -1,0 +1,10 @@
+ID,L-CC_Description,R-CC_Description,L-MLO_Description,R-MLO_Description,L-CC_Heatmap_Description,R-CC_Heatmap_Description,L-MLO_Heatmap_Description,R-MLO_Heatmap_Description
+# ID: integer; matches the corresponding row in cv_input.csv.
+# L-CC_Description: verified description of the corresponding mammogram.
+# R-CC_Description: verified description of the corresponding mammogram.
+# L-MLO_Description: verified description of the corresponding mammogram.
+# R-MLO_Description: verified description of the corresponding mammogram.
+# L-CC_Heatmap_Description: verified spatial description of the corresponding reference heatmap; include region geometry and coordinates for later reconstruction; empty if unavailable.
+# R-CC_Heatmap_Description: verified spatial description of the corresponding reference heatmap; include region geometry and coordinates for later reconstruction; empty if unavailable.
+# L-MLO_Heatmap_Description: verified spatial description of the corresponding reference heatmap; include region geometry and coordinates for later reconstruction; empty if unavailable.
+# R-MLO_Heatmap_Description: verified spatial description of the corresponding reference heatmap; include region geometry and coordinates for later reconstruction; empty if unavailable.
