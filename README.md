@@ -27,9 +27,16 @@ flowchart TD
         S -.-> G
         S -.-> J
     end
+    subgraph P2["2. Model_Usage/"]
+        U["User-friendly application — Input.csv fields"] --> UP["image_processing.py"]
+        UP --> UC["computer_vision.py — image descriptions"]
+        UC --> UM["ML model prediction"]
+        UM --> UR["Render four heatmaps from predicted spatial descriptions"]
+        UR --> UO["Display all Output.csv fields"]
+    end
     C3 --> G
-    K --> P2["2. Model_Usage/ — design deferred"]
-    C3 --> P2
+    C3 --> UC
+    K --> UM
 ```
 
 ## 1. Model_Preparation/
@@ -50,7 +57,25 @@ flowchart TD
 
 ## 2. Model_Usage/
 
-Design deferred.
+A user-friendly application that runs both trained models without retraining.
+
+**Input form (Input.csv):**
+- ID (automatically assigned locally).
+- Four current mammograms: L-CC, R-CC, L-MLO, R-MLO.
+- Four optional previous mammograms: prev_L-CC, prev_R-CC, prev_L-MLO, prev_R-MLO; missing images are represented as 0.
+- Patience_Age (integer years, following the existing Input.csv convention).
+
+**Internal workflow:** preprocess each image using the shared image_processing.py; convert mammograms to descriptions using computer_vision.py and computer_vision_model.pth; use the trained ML model and fitted feature encoder to predict output fields; render heatmaps from predicted spatial descriptions, aligned with the original images. Pass ID through unchanged and age to the ML model; preserve missing-prior indicators.
+
+**Results screen (Output.csv):**
+- ID
+- L_Density, R_Density
+- Masses, Calcifications
+- L_BIRADS, R_BIRADS
+- Comparison (unavailable if no prior exam supports comparison)
+- L-CC_Heatmap, R-CC_Heatmap, L-MLO_Heatmap, R-MLO_Heatmap (display the generated images and retain their paths)
+
+The interface hides internal CSV processing and model details from the user. Predictions are research-only, not a clinical diagnosis; unsupported outputs are marked unavailable. Do not overwrite reference dataset labels. GUI framework is not yet selected.
 
 ## 3. Computer_Vision_Model_Preparation/
 
