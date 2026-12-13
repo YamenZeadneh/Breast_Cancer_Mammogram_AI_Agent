@@ -19,10 +19,6 @@ from urllib.request import (
     Request, build_opener,
 )
 
-import cv2
-import numpy as np
-import pydicom
-
 BASE = "https://physionet.org/files/vindr-mammo/1.0.0/"
 ROOT = Path(__file__).resolve().parents[1] / "VinDr"
 RAW = ROOT / "Sources"
@@ -114,7 +110,26 @@ def box(row, w, h):
     return coords
 
 
-def make_view(opener, checks, row, annotations, case, view):
+def parse_age(value):
+    value = str(value or "").strip().upper()
+    match = re.fullmatch(r"(\d{1,3})(?:Y|\.0+)?", value)
+    if match and 0 < int(match[1]) <= 120:
+        return int(match[1])
+    return None
+
+
+def metadata_ages(rows):
+    ages = defaultdict(set)
+    for row in rows:
+        normalized = {re.sub(r"[^a-z0-9]", "", k.lower()): v for k, v in row.items() if k}
+        image = normalized.get("imageid")
+        age = parse_age(normalized.get("patientage", normalized.get("age")))
+        if image and age is not None:
+            ages[image].add(age)
+    return {key: next(iter(values)) for key, values in ages.items() if len(values) == 1}
+
+
+def make_view(opener, checks, row, annotations, case, view, csv_only=False, ages=None):
     study, image = row["study_id"], row["image_id"]
     if not all(re.fullmatch(r"[A-Za-z0-9_-]+", key) for key in (study, image)):
         raise ValueError("Invalid image identifier")
@@ -125,20 +140,27 @@ def make_view(opener, checks, row, annotations, case, view):
             raise ValueError("Image not in official checksums")
         source = alternate
     dest = f"Images/{view}/{case}.dcm"
-    download(opener, source, ROOT / dest, checks[source])
-    ds = pydicom.dcmread(ROOT / dest)
     h, w = int(row["height"]), int(row["width"])
-    if (int(ds.Rows), int(ds.Columns)) != (h, w) or "PixelData" not in ds:
-        raise ValueError("DICOM does not match annotated dimensions")
-    age = str(ds.get("PatientAge", ""))
-    age = int(age[:3]) if re.fullmatch(r"\d{3}Y", age) and 0 < int(age[:3]) <= 120 else None
+    if h <= 0 or w <= 0:
+        raise ValueError("Invalid annotation dimensions")
+    age = (ages or {}).get(image)
+    if not csv_only:
+        import pydicom
+        download(opener, source, ROOT / dest, checks[source])
+        ds = pydicom.dcmread(ROOT / dest)
+        if (int(ds.Rows), int(ds.Columns)) != (h, w) or "PixelData" not in ds:
+            raise ValueError("DICOM does not match annotated dimensions")
+        dicom_age = parse_age(ds.get("PatientAge", ""))
+        if age is None:
+            age = dicom_age
+        elif dicom_age is not None and age != dicom_age:
+            age = None
     density = re.fullmatch(r"(?:DENSITY\s+)?([A-D])", row["breast_density"].strip().upper())
     birads = re.fullmatch(r"(?:BI-RADS\s+)?([1-5])", row["breast_birads"].strip().upper())
     if not density or not birads:
         raise ValueError("Unsupported density/BI-RADS")
     if not annotations:
         raise ValueError("No finding annotation; cannot assume normal")
-    mask = np.zeros((h, w), dtype=np.uint8)
     lesions = []
     negative = False
     for annotation in annotations:
@@ -149,15 +171,20 @@ def make_view(opener, checks, row, annotations, case, view):
         if any(s.casefold() == "no finding" for s in labels):
             raise ValueError("Conflicting finding categories")
         coords = box(annotation, w, h)
-        x0, y0, x1, y1 = coords
-        mask[math.floor(y0):math.ceil(y1), math.floor(x0):math.ceil(x1)] = 255
         lesions.append({"view": view, "categories": labels, "bbox_xyxy": coords})
     if negative and lesions:
         raise ValueError("Conflicting normal and positive annotations")
     heatpath = f"Heatmap/{view}/{case}.png"
-    (ROOT / heatpath).parent.mkdir(parents=True, exist_ok=True)
-    if not cv2.imwrite(str(ROOT / heatpath), mask):
-        raise OSError("Heatmap write failed")
+    if not csv_only:
+        import cv2
+        import numpy as np
+        mask = np.zeros((h, w), dtype=np.uint8)
+        for lesion in lesions:
+            x0, y0, x1, y1 = lesion["bbox_xyxy"]
+            mask[math.floor(y0):math.ceil(y1), math.floor(x0):math.ceil(x1)] = 255
+        (ROOT / heatpath).parent.mkdir(parents=True, exist_ok=True)
+        if not cv2.imwrite(str(ROOT / heatpath), mask):
+            raise OSError("Heatmap write failed")
     description = json_text({"view": view, "height": h, "width": w,
                              "density": density[1], "annotated_findings": lesions,
                              "no_finding_annotated": negative})
@@ -184,6 +211,7 @@ def main():
     parser.add_argument("--limit", type=int, default=None,
                         help="Maximum exams, for a small test download")
     parser.add_argument("--split", choices=["training", "test", "all"], default="all")
+    parser.add_argument("--csv-only", action="store_true", help="Generate annotation tables without downloading DICOMs or rendering heatmap files")
     args = parser.parse_args()
     if args.limit is not None and args.limit < 1:
         parser.error("--limit must be positive")
@@ -197,6 +225,7 @@ def main():
     checks = checksums(opener)
     for name in ("breast-level_annotations.csv", "finding_annotations.csv", "metadata.csv", "LICENSE.txt"):
         download(opener, name, RAW / name, checks[name])
+    ages = metadata_ages(read_csv(RAW / "metadata.csv"))
     exams = defaultdict(list)
     for row in read_csv(RAW / "breast-level_annotations.csv"):
         exams[row["study_id"]].append(row)
@@ -216,7 +245,8 @@ def main():
             if len(rows) != 4 or set(by_view) != set(VIEWS) or len(splits) != 1:
                 raise ValueError("Not a complete four-view exam")
             results = [make_view(opener, checks, by_view[v],
-                       findings[(study, by_view[v]["image_id"])], case, v) for v in VIEWS]
+                       findings[(study, by_view[v]["image_id"])], case, v,
+                       csv_only=args.csv_only, ages=ages) for v in VIEWS]
             indexed = dict(zip(VIEWS, results))
             for side in ("L", "R"):
                 a, b = indexed[side + "-CC"], indexed[side + "-MLO"]
@@ -237,7 +267,8 @@ def main():
             tables["cv_output.csv"].append([case, *[r["description"] for r in results],
                                             *[r["heatmap_description"] for r in results]])
             tables["splits.csv"].append([case, study, next(iter(splits))])
-            print(f"{n}/{len(selected)}: exam {case} ready (local data)", flush=True)
+            status = "CSV prepared; images pending" if args.csv_only else "local files prepared"
+            print(f"{n}/{len(selected)}: exam {case}: {status}", flush=True)
         except Exception as exc:
             failures.append({"ID": case, "study_id": study, "error": str(exc)})
             print(f"{n}/{len(selected)}: exam {case} failed: {exc}", flush=True)
@@ -247,7 +278,12 @@ def main():
     (RAW / "download_report.json").write_text(json.dumps({
         "selected": len(selected), "completed": len(tables["Input.csv"]),
         "failures": failures, "split": args.split,
-        "warning": "Box-derived masks, not pixel-accurate segmentation. No longitudinal linkage. "
+        "csv_only": args.csv_only,
+        "planned_paths_only": args.csv_only,
+        "images_downloaded_this_run": not args.csv_only,
+        "missing_ages": sum(not row[-1] for row in tables["Input.csv"]),
+         "warning": "Only follow-up-relevant findings are boxed; empty annotations do not prove absence of all lesions. "
+                   "Box-derived masks, not pixel-accurate segmentation. No longitudinal linkage. "
                    "Source split is study-level; do not claim patient-level independence without patient linkage.",
     }, indent=2), encoding="utf-8")
     print(f"Completed {len(tables['Input.csv'])}/{len(selected)} exams.")
