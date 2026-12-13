@@ -5,13 +5,10 @@
 ```mermaid
 flowchart TD
     subgraph P3["3. Computer_Vision_Model_Preparation/"]
-        A3["cv_input.csv — ID + 8 image paths"] --> E3["Match rows by ID and pair each image with its description"]
-        D3["cv_output.csv — ID + 8 descriptions"] --> E3
-        E3 --> F3["Split by patient"]
-        F3 --> G3["image_processing.py — one image at a time"]
+        A3["cv_input.csv — ID + 8 image paths"] --> G3["image_processing.py — one image at a time"]
         G3 --> B3["train_computer_vision.py — image to description"]
-        B3 --> H3["Validate and evaluate"]
-        H3 --> C3["computer_vision_model.pth"]
+        D3["cv_output.csv — ID + 8 descriptions"] --> B3
+        B3 --> C3["computer_vision_model.pth"]
     end
     subgraph P1["1. Model_Preparation/"]
         S["Model_Preparation.sh"] --> A["Datasets/ — Input.csv + Output.csv"]
