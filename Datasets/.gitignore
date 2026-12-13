@@ -2,3 +2,5 @@
 *.dcm
 *.dicom
 *.mat
+*.pt
+*.pth

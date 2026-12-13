@@ -1,4 +1,4 @@
-# Multi-view — compare_views.m
+# Multi-view — compare_views.py
 
 Data: `sample_views.csv` contains real CBIS image references with patient, side and view; incomplete groups are expected. Main: [VinDr-Mammo](https://physionet.org/content/vindr-mammo/1.0.0/) four-view exams; use `local/annotations.csv` after [preparation](../Sources/). Group by study_id and laterality/view_position; compare complementary CC/MLO and bilateral views, not pixel-aligned images. For prior exams, use longitudinal EMBED only after verifying patient/study linkage. No assumed matched lesion IDs.
 

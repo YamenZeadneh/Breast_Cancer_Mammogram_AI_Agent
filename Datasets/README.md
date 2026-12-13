@@ -2,16 +2,16 @@
 
 Read [research](../research/REFERENCES.md) first. Start with VinDr-Mammo for digital mammography; CBIS-DDSM is a digitized-film starter/fallback, not equivalent to modern FFDM.
 
-| Folder | MATLAB file |
+| Folder | Python file |
 |---|---|
-| [Preprocessing](Preprocessing/) | preprocessing.m |
-| [Density](Density/) | density.m |
-| [Mass](Mass/) | mass_detection.m |
-| [Calcification](Calcification/) | calcification.m |
-| [Multi_View](Multi_View/) | compare_views.m |
-| [BI_RADS](BI_RADS/) | birads.m |
-| [Confidence](Confidence/) | confidence.m |
-| [Reporting](Reporting/) | generate_report.m |
+| [Preprocessing](Preprocessing/) | preprocessing.py |
+| [Density](Density/) | density.py |
+| [Mass](Mass/) | mass_detection.py |
+| [Calcification](Calcification/) | calcification.py |
+| [Multi_View](Multi_View/) | compare_views.py |
+| [BI_RADS](BI_RADS/) | birads.py |
+| [Confidence](Confidence/) | confidence.py |
+| [Reporting](Reporting/) | generate_report.py |
 | [Malignancy](Malignancy/) | optional pathology-based extension |
 | [Sources](Sources/) | downloads and local setup |
 

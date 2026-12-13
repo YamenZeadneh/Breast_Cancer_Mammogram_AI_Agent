@@ -1,4 +1,4 @@
-# Calcification — calcification.m
+# Calcification — calcification.py
 
 Data: `sample_calcification.csv` (real CBIS lesion metadata: morphology/distribution). Main: VinDr finding_annotations.csv; [prepare_vindr](../Sources/) creates `local/annotations.csv`. Train a detector using high-resolution image patches and correctly transformed boxes; avoid heavy downsampling. The label is suspicious calcification region, not individual microcalcifications or malignancy. CBIS alternative: verify ROI masks before deriving boxes.
 

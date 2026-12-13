@@ -1,0 +1,12 @@
+# Planned dependencies; install matching PyTorch/TorchVision builds for your platform.
+numpy
+pandas
+pydicom
+pylibjpeg
+pylibjpeg-libjpeg
+opencv-python
+scikit-image
+scikit-learn
+torch
+torchvision
+matplotlib

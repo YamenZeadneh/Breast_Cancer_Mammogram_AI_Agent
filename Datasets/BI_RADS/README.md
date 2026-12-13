@@ -1,4 +1,4 @@
-# BI-RADS — birads.m
+# BI-RADS — birads.py
 
 Data: `sample_assessment.csv` (real CBIS lesion/case assessment, not breast-level truth). Main: VinDr breast-level annotations; use breast_birads (1–5) from `local/annotations.csv` after [preparation](../Sources/). Train a research assessment predictor, using model findings/features and held-out labels; report unavailable for unsupported/incomplete cases. BI-RADS is not pathology; 0/6 cannot be inferred from these labels. No final diagnosis.
 
