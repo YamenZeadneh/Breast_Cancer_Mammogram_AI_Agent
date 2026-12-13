@@ -1,0 +1,15 @@
+ID,L_Density,R_Density,Masses,Calcifications,L_BIRADS,R_BIRADS,Comparison,L-CC_Heatmap,R-CC_Heatmap,L-MLO_Heatmap,R-MLO_Heatmap
+# ID: integer; matches the ID in Input.csv.
+# L_Density: category A B C or D; left breast density.
+# R_Density: category A B C or D; right breast density.
+# Masses: JSON array of detected masses with view and bounding box coordinates.
+# Calcifications: JSON array of detected calcification regions with view and bounding box coordinates.
+# L_BIRADS: integer; left breast research assessment when supported.
+# R_BIRADS: integer; right breast research assessment when supported.
+# Comparison: string; comparison with available previous images or unavailable.
+# L-CC_Heatmap: path to heatmap in Heatmap/L-CC/.
+# R-CC_Heatmap: path to heatmap in Heatmap/R-CC/.
+# L-MLO_Heatmap: path to heatmap in Heatmap/L-MLO/.
+# R-MLO_Heatmap: path to heatmap in Heatmap/R-MLO/.
+# All image paths are relative to the Datasets directory.
+# Unknown or unsupported findings remain empty; an empty JSON array means no detections from a completed analysis.
