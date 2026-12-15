@@ -8,52 +8,39 @@ Development is limited to 100 VinDr-Mammo examinations (400 mammograms) because 
 
 ```mermaid
 flowchart TD
-    subgraph CV["Computer_Vision_Model_Preparation"]
-        paths["cv_input.csv"] --> prep["image_processing.py"]
-        prep --> train["train_computer_vision.py"]
-        labels["cv_output.csv"] -->|Match descriptions by ID and view| train
-        train --> weights["computer_vision_model.pth"]
+    subgraph CV["Computer_Vision_Model_Preparation.sh"]
+        A["cv_input.csv"] --> B("image_processing.py")
+        B --> C("train_computer_vision.py")
+        D["cv_output.csv"] --> C
+        C --> E["computer_vision_model.pth"]
     end
 
-    subgraph ML["Model_Preparation.sh"]
-        inputs["Input.csv"] --> images["image_processing.py"]
-        inputs -->|Age and missing prior indicators| features
-        images --> describe["computer_vision.py"]
-        describe --> features["processed_input.csv"]
-        targets["Output.csv"] -->|Structured targets| outputs
-        targets --> refs["image_processing.py - reference heatmaps only"]
-        refs --> refcv["computer_vision.py"]
-        refcv --> outputs["processed_output.csv"]
-        features -->|Features| fit["machine_learning.py"]
-        outputs -->|Targets only| fit
-        fit --> model["Trained ML model and feature encoder"]
+    subgraph MODEL["Model_Preparation.sh"]
+        F["input.csv"] --> G("image_processing.py")
+        G --> H("computer_vision.py")
+        I["output.csv"] --> H
+        H --> J["processed Dataset"]
+        J --> K("train_ML.py")
+        K --> L["ML.pth"]
     end
 
-    subgraph APP["Model_Usage - Final app"]
-        user["Current and optional prior mammograms"] --> process["image_processing.py"]
-        process --> vision["computer_vision.py"]
-        vision --> desc["Image descriptions"]
-        desc --> predict["ML prediction per exam"]
-        age["Age when available"] --> predict
-        predict --> results["Structured results and predicted heatmap descriptions"]
-        results --> render["Heatmap reconstruction"]
-        process -->|Coordinate transforms| render
-        results --> llm["LLM analysis"]
-        age --> llm
-        context["Optional medical history and biopsy results"] --> llm
-        results --> screen["Results, available prior comparison and analysis"]
-        render --> screen
-        llm --> screen
+    subgraph APP["Final_App"]
+        M["User input"] --> N("image_processing.py")
+        N --> O("computer_vision.py")
+        O --> P["processed input"]
+        P --> Q("ML.py")
+        Q --> R["LLM"]
     end
 
-    weights --> describe
-    weights --> refcv
-    weights --> vision
-    model --> predict
+    E --> H
+    E --> O
+    L --> Q
 
-    style CV fill:#fff2cc,stroke:#b8860b,color:#222
-    style ML fill:#ffe6cc,stroke:#d98200,color:#222
-    style APP fill:#f8cecc,stroke:#b85450,color:#222
+    style CV fill:#fff2cc,stroke:#d6b656,color:#000
+    style MODEL fill:#ffe6cc,stroke:#ff9900,color:#000
+    style APP fill:#f8cecc,stroke:#ff3333,color:#000
+    classDef default fill:#edf3ff,stroke:#99bbff,color:#000
+    style R fill:#f1edff,stroke:#bb99ff,color:#000
 ```
 
 ## 1. Model_Preparation/
@@ -69,7 +56,7 @@ flowchart TD
 
 - `processed_image_dataset/`: mirrors Datasets/ with processed images, aligned annotations and updated paths; created by Model_Preparation.sh.
 - `processed_input.csv`: Input.csv with image paths replaced by descriptions/features; preserves ID, age and missing-prior value 0.
-- `processed_output.csv`: Output.csv with reference heatmap paths replaced by descriptions/spatial features of verified reference heatmaps where available; these are ML targets and must stay separate from mammogram features.
+- `processed_output.csv`: Output.csv with reference heatmap paths replaced by descriptions/spatial features of verified reference heatmaps where available; these are targets, not CV inputs.
 - Trained ML model and fitted feature encoder.
 
 ## 2. Model_Usage/
@@ -108,10 +95,10 @@ An independent training pipeline, run before Model_Preparation when a new CV mod
 | --- | --- |
 | `train_computer_vision.py` | Trains an image-to-description model on mammogram images and reference heatmap images paired with their own descriptions. Uses the corresponding image preprocessing and processes each image independently or masks cross-image access to prevent target leakage. |
 
-**Input:** [cv_input.csv](Datasets/cv_input.csv) (ID + four mammogram paths + four heatmap paths) and [cv_output.csv](Datasets/cv_output.csv) (ID + eight corresponding descriptions), matched by ID, view and image type. Both CSVs contain data.
+**Input:** [cv_input.csv](Datasets/cv_input.csv) (ID + four mammogram paths + four heatmap paths) and [cv_output.csv](Datasets/cv_output.csv) (ID + eight corresponding verified descriptions), matched by ID. Both files initially contain headers and documentation only.
 
 **Output:** `computer_vision_model.pth` and its required configuration/tokenizer.
 
 Each mammogram and each reference heatmap is mapped to its own description. Heatmap descriptions should encode spatial coordinates and region geometry for later rendering in Model_Usage; ordinary text alone cannot reconstruct the original heatmap exactly. Prior images may be described by the same mammogram encoder. Missing reference annotations remain unknown.
 
-Split by patient across all pipelines before fitting any model. The current dataset provides study IDs without a stable patient key, so patient separation cannot be verified from these IDs alone. Generate downstream ML training features using out-of-fold CV predictions or a separate CV-training cohort. Keep validation/test patients out of CV training. Reference heatmaps may be inputs only to their own image-to-description task, never to mammogram description or downstream diagnostic input features. Preserve spatial information for localization. Research only.
+Split by patient across all pipelines before fitting any model. Generate downstream ML training features using out-of-fold CV predictions or a separate CV-training cohort. Keep validation/test patients out of CV training. Reference heatmaps may be inputs only to their own image-to-description task, never to mammogram description or downstream diagnostic input features. Preserve spatial information for localization. Research only.
