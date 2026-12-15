@@ -1,32 +1,11 @@
-# Dataset scope and hardware limitations
+# Local mammography dataset
 
-## VinDr-Mammo
+The active cohort consists of 100 distinct VinDr-Mammo study IDs, numbered 1 through 100 in sorted study order. The released annotations identify examinations. A stable patient key is unavailable, so the number of distinct people cannot be independently verified. The old 12 CBIS-DDSM records are excluded. Their source files and examples are unrelated to these IDs.
 
-The full source contains 5,000 four-view examinations (20,000 DICOM mammograms). Its estimated image volume is approximately 350–363 GB. The project owner's current desktop computer is insufficient for the storage and computational demands of full-scale dataset processing and model training. Exact hardware specifications have not been documented.
+Each row of Input.csv, Output.csv, cv_input.csv and cv_output.csv uses the same ID. Resolve paths relative to Datasets. Each study has four views (L-CC, R-CC, L-MLO, R-MLO). Images/<view>/<ID>.dcm holds original DICOM files. Heatmap/<view>/<ID>.png holds binary masks generated from annotation boxes. Empty masks indicate no box in the source. Descriptions are generated from annotations. Previous images are unavailable (0), comparison is unavailable and missing ages remain blank.
 
-The current development subset is limited to **100 examinations (400 mammograms)**.
+The restricted source metadata, official splits and preparation report live under Sources/local/VinDr. Exclude test studies from training. Keep all local data out of Git. A CSV row can exist before its DICOM files finish downloading. Check the files before training.
 
-| Component | Estimated size |
-| --- | ---: |
-| Full source images | 350–363 GB |
-| 100-exam raw DICOM subset | 7–7.3 GB |
-| Processed images at comparable size | another 7–7.3 GB |
-| Reference heatmaps, CSVs, model weights and temporary files | variable |
+The full source contains 5,000 studies. The desktop development limit is 100 studies (400 images). Allow roughly 7 GB for source images and additional space for processing. This subset is for development only.
 
-Reserve at least 20 GB of free disk space as an initial planning allowance; actual requirements may be higher. These are estimates, not measured download sizes or minimum training hardware specifications.
-
-## Download and limitations
-
-Run from the repository root:
-
-    python Datasets/Sources/download_vindr.py --csv-only
-    python Datasets/Sources/download_vindr.py
-
-The first command prepares metadata for up to 100 examinations, with planned image paths; the second downloads images and generates box-derived heatmaps. Both enforce a maximum of 100 examinations. Restricted data is stored locally in Datasets/VinDr/ and excluded from Git.
-
-The existing deterministic selection uses sorted study IDs and preserves official split labels. This is a development subset, not a representative clinical sample; 100 exams are insufficient to establish diagnostic reliability or train a robust image-to-text system from scratch. Keep the official test split out of training. Actual completed counts depend on annotation validity, access and download success.
-
-The older CBIS-DDSM subset remains separate.
-
-Source: https://physionet.org/content/vindr-mammo/1.0.0/
-See [download instructions](Sources/VINDR_DOWNLOAD.md).
+See [download instructions](Sources/VINDR_DOWNLOAD.md) and [PhysioNet](https://physionet.org/content/vindr-mammo/1.0.0/).

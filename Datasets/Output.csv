@@ -1,28 +1,101 @@
 ID,L_Density,R_Density,Masses,Calcifications,L_BIRADS,R_BIRADS,Comparison,L-CC_Heatmap,R-CC_Heatmap,L-MLO_Heatmap,R-MLO_Heatmap
-# ID: integer; matches the ID in Input.csv.
-# L_Density: category A B C or D; left breast density.
-# R_Density: category A B C or D; right breast density.
-# Masses: JSON array of detected masses with view and bounding box coordinates.
-# Calcifications: JSON array of detected calcification regions with view and bounding box coordinates.
-# L_BIRADS: integer; left breast research assessment when supported.
-# R_BIRADS: integer; right breast research assessment when supported.
-# Comparison: string; previous exam results for display alongside current results if previous images are provided; otherwise unavailable. Assembled by the application, not predicted as a separate ML target.
-# L-CC_Heatmap: path to heatmap in Heatmap/L-CC/.
-# R-CC_Heatmap: path to heatmap in Heatmap/R-CC/.
-# L-MLO_Heatmap: path to heatmap in Heatmap/L-MLO/.
-# R-MLO_Heatmap: path to heatmap in Heatmap/R-MLO/.
-# All image paths are relative to the Datasets directory.
-# Unknown or unsupported findings remain empty; an empty JSON array means no detections from a completed analysis.
-# Imported metadata only; image paths are planned destinations (files not downloaded). See Sources/IMPORT_STATUS.md before use.
-1,A,A,"[{""view"":""L-CC"",""abnormality_id"":""1"",""shape"":""OVAL"",""margin"":""MICROLOBULATED""},{""view"":""R-CC"",""abnormality_id"":""1"",""shape"":""OVAL"",""margin"":""CIRCUMSCRIBED""},{""view"":""L-MLO"",""abnormality_id"":""1"",""shape"":""OVAL"",""margin"":""MICROLOBULATED""},{""view"":""R-MLO"",""abnormality_id"":""1"",""shape"":""OVAL"",""margin"":""CIRCUMSCRIBED""}]",,,,unavailable,,,,
-2,B,B,,"[{""view"":""L-CC"",""abnormality_id"":""1"",""morphology"":""VASCULAR"",""distribution"":""""},{""view"":""R-CC"",""abnormality_id"":""1"",""morphology"":""VASCULAR"",""distribution"":""""},{""view"":""R-CC"",""abnormality_id"":""2"",""morphology"":""VASCULAR"",""distribution"":""""},{""view"":""L-MLO"",""abnormality_id"":""2"",""morphology"":""VASCULAR"",""distribution"":""""},{""view"":""L-MLO"",""abnormality_id"":""1"",""morphology"":""VASCULAR"",""distribution"":""""},{""view"":""R-MLO"",""abnormality_id"":""3"",""morphology"":""VASCULAR"",""distribution"":""""},{""view"":""R-MLO"",""abnormality_id"":""2"",""morphology"":""VASCULAR"",""distribution"":""""},{""view"":""R-MLO"",""abnormality_id"":""1"",""morphology"":""VASCULAR"",""distribution"":""""}]",,,unavailable,,,,
-3,B,B,,"[{""view"":""L-CC"",""abnormality_id"":""1"",""morphology"":""VASCULAR"",""distribution"":""""},{""view"":""R-CC"",""abnormality_id"":""1"",""morphology"":""VASCULAR"",""distribution"":""""},{""view"":""R-CC"",""abnormality_id"":""3"",""morphology"":""VASCULAR"",""distribution"":""""},{""view"":""R-CC"",""abnormality_id"":""2"",""morphology"":""VASCULAR"",""distribution"":""""},{""view"":""L-MLO"",""abnormality_id"":""1"",""morphology"":""VASCULAR"",""distribution"":""""},{""view"":""R-MLO"",""abnormality_id"":""1"",""morphology"":""VASCULAR"",""distribution"":""""}]",,,unavailable,,,,
-4,B,B,,"[{""view"":""L-CC"",""abnormality_id"":""1"",""morphology"":""LUCENT_CENTERED"",""distribution"":""LINEAR""},{""view"":""R-CC"",""abnormality_id"":""1"",""morphology"":""AMORPHOUS"",""distribution"":""CLUSTERED""},{""view"":""L-MLO"",""abnormality_id"":""1"",""morphology"":"""",""distribution"":""LINEAR""},{""view"":""R-MLO"",""abnormality_id"":""1"",""morphology"":""AMORPHOUS"",""distribution"":""CLUSTERED""}]",,,unavailable,,,,
-5,B,B,,"[{""view"":""L-CC"",""abnormality_id"":""1"",""morphology"":""PUNCTATE"",""distribution"":""CLUSTERED""},{""view"":""R-CC"",""abnormality_id"":""3"",""morphology"":""PLEOMORPHIC"",""distribution"":""CLUSTERED""},{""view"":""R-CC"",""abnormality_id"":""2"",""morphology"":""PLEOMORPHIC"",""distribution"":""CLUSTERED""},{""view"":""L-MLO"",""abnormality_id"":""1"",""morphology"":""PUNCTATE"",""distribution"":""CLUSTERED""},{""view"":""R-MLO"",""abnormality_id"":""2"",""morphology"":""PLEOMORPHIC"",""distribution"":""CLUSTERED""},{""view"":""R-MLO"",""abnormality_id"":""3"",""morphology"":""PLEOMORPHIC"",""distribution"":""CLUSTERED""}]",,,unavailable,,,,
-6,D,D,,"[{""view"":""L-CC"",""abnormality_id"":""1"",""morphology"":""VASCULAR"",""distribution"":""""},{""view"":""R-CC"",""abnormality_id"":""1"",""morphology"":""COARSE"",""distribution"":""""},{""view"":""L-MLO"",""abnormality_id"":""1"",""morphology"":""VASCULAR"",""distribution"":""""},{""view"":""R-MLO"",""abnormality_id"":""1"",""morphology"":""COARSE"",""distribution"":""""}]",,,unavailable,,,,
-7,C,C,,"[{""view"":""L-CC"",""abnormality_id"":""1"",""morphology"":""DYSTROPHIC"",""distribution"":""CLUSTERED""},{""view"":""R-CC"",""abnormality_id"":""1"",""morphology"":""FINE_LINEAR_BRANCHING"",""distribution"":""SEGMENTAL""},{""view"":""L-MLO"",""abnormality_id"":""1"",""morphology"":""DYSTROPHIC"",""distribution"":""CLUSTERED""},{""view"":""R-MLO"",""abnormality_id"":""1"",""morphology"":""FINE_LINEAR_BRANCHING"",""distribution"":""SEGMENTAL""}]",,,unavailable,,,,
-8,A,A,"[{""view"":""L-CC"",""abnormality_id"":""1"",""shape"":""OVAL"",""margin"":""CIRCUMSCRIBED""},{""view"":""R-CC"",""abnormality_id"":""1"",""shape"":""LOBULATED"",""margin"":""CIRCUMSCRIBED""},{""view"":""L-MLO"",""abnormality_id"":""1"",""shape"":""OVAL"",""margin"":""CIRCUMSCRIBED""},{""view"":""R-MLO"",""abnormality_id"":""2"",""shape"":""LOBULATED"",""margin"":""CIRCUMSCRIBED""},{""view"":""R-MLO"",""abnormality_id"":""1"",""shape"":""LOBULATED"",""margin"":""CIRCUMSCRIBED""}]",,,,unavailable,,,,
-9,C,C,,"[{""view"":""L-CC"",""abnormality_id"":""1"",""morphology"":""VASCULAR"",""distribution"":""""},{""view"":""R-CC"",""abnormality_id"":""1"",""morphology"":""PUNCTATE"",""distribution"":""""},{""view"":""R-CC"",""abnormality_id"":""2"",""morphology"":""VASCULAR"",""distribution"":""""},{""view"":""L-MLO"",""abnormality_id"":""1"",""morphology"":""VASCULAR"",""distribution"":""""},{""view"":""R-MLO"",""abnormality_id"":""2"",""morphology"":""LUCENT_CENTER"",""distribution"":""""},{""view"":""R-MLO"",""abnormality_id"":""1"",""morphology"":""VASCULAR"",""distribution"":""""}]",,,unavailable,,,,
-10,C,C,,"[{""view"":""L-CC"",""abnormality_id"":""2"",""morphology"":""ROUND_AND_REGULAR-LUCENT_CENTERED"",""distribution"":""""},{""view"":""L-CC"",""abnormality_id"":""1"",""morphology"":""ROUND_AND_REGULAR-LUCENT_CENTERED"",""distribution"":""""},{""view"":""R-CC"",""abnormality_id"":""2"",""morphology"":""ROUND_AND_REGULAR-LUCENT_CENTERED"",""distribution"":""""},{""view"":""R-CC"",""abnormality_id"":""1"",""morphology"":""ROUND_AND_REGULAR-LUCENT_CENTERED"",""distribution"":""""},{""view"":""L-MLO"",""abnormality_id"":""1"",""morphology"":""ROUND_AND_REGULAR-LUCENT_CENTERED"",""distribution"":""""},{""view"":""L-MLO"",""abnormality_id"":""3"",""morphology"":""ROUND_AND_REGULAR-LUCENT_CENTERED"",""distribution"":""""},{""view"":""L-MLO"",""abnormality_id"":""4"",""morphology"":""ROUND_AND_REGULAR-LUCENT_CENTERED"",""distribution"":""""},{""view"":""L-MLO"",""abnormality_id"":""2"",""morphology"":""ROUND_AND_REGULAR-LUCENT_CENTERED"",""distribution"":""""},{""view"":""R-MLO"",""abnormality_id"":""1"",""morphology"":""LUCENT_CENTERED"",""distribution"":""""},{""view"":""R-MLO"",""abnormality_id"":""2"",""morphology"":""LUCENT_CENTERED"",""distribution"":""""},{""view"":""R-MLO"",""abnormality_id"":""3"",""morphology"":""LUCENT_CENTERED"",""distribution"":""""}]",,,unavailable,,,,
-11,C,C,,"[{""view"":""L-CC"",""abnormality_id"":""1"",""morphology"":"""",""distribution"":""LINEAR""},{""view"":""R-CC"",""abnormality_id"":""1"",""morphology"":""ROUND_AND_REGULAR-LUCENT_CENTER"",""distribution"":""""},{""view"":""R-CC"",""abnormality_id"":""3"",""morphology"":""ROUND_AND_REGULAR-LUCENT_CENTER"",""distribution"":""""},{""view"":""R-CC"",""abnormality_id"":""4"",""morphology"":""ROUND_AND_REGULAR-LUCENT_CENTER"",""distribution"":""""},{""view"":""R-CC"",""abnormality_id"":""2"",""morphology"":""ROUND_AND_REGULAR-LUCENT_CENTER"",""distribution"":""""},{""view"":""R-CC"",""abnormality_id"":""5"",""morphology"":""ROUND_AND_REGULAR-LUCENT_CENTER"",""distribution"":""""},{""view"":""L-MLO"",""abnormality_id"":""1"",""morphology"":"""",""distribution"":""LINEAR""},{""view"":""R-MLO"",""abnormality_id"":""1"",""morphology"":""ROUND_AND_REGULAR-LUCENT_CENTER"",""distribution"":""""},{""view"":""R-MLO"",""abnormality_id"":""4"",""morphology"":""ROUND_AND_REGULAR-LUCENT_CENTER"",""distribution"":""""},{""view"":""R-MLO"",""abnormality_id"":""3"",""morphology"":""ROUND_AND_REGULAR-LUCENT_CENTER"",""distribution"":""""},{""view"":""R-MLO"",""abnormality_id"":""2"",""morphology"":""ROUND_AND_REGULAR-LUCENT_CENTER"",""distribution"":""""}]",,,unavailable,,,,
-12,C,C,,"[{""view"":""L-CC"",""abnormality_id"":""2"",""morphology"":""LUCENT_CENTER"",""distribution"":""""},{""view"":""L-CC"",""abnormality_id"":""1"",""morphology"":""LUCENT_CENTER"",""distribution"":""""},{""view"":""R-CC"",""abnormality_id"":""2"",""morphology"":""LUCENT_CENTER"",""distribution"":""""},{""view"":""R-CC"",""abnormality_id"":""3"",""morphology"":""LUCENT_CENTER"",""distribution"":""""},{""view"":""L-MLO"",""abnormality_id"":""1"",""morphology"":""LUCENT_CENTER"",""distribution"":""""},{""view"":""L-MLO"",""abnormality_id"":""2"",""morphology"":""LUCENT_CENTER"",""distribution"":""""},{""view"":""R-MLO"",""abnormality_id"":""3"",""morphology"":""LUCENT_CENTER"",""distribution"":""""},{""view"":""R-MLO"",""abnormality_id"":""2"",""morphology"":""LUCENT_CENTER"",""distribution"":""""}]",,,unavailable,,,,
+1,C,C,[],[],1,1,unavailable,Heatmap/L-CC/1.png,Heatmap/R-CC/1.png,Heatmap/L-MLO/1.png,Heatmap/R-MLO/1.png
+2,C,C,[],[],2,2,unavailable,Heatmap/L-CC/2.png,Heatmap/R-CC/2.png,Heatmap/L-MLO/2.png,Heatmap/R-MLO/2.png
+3,C,C,[],[],2,1,unavailable,Heatmap/L-CC/3.png,Heatmap/R-CC/3.png,Heatmap/L-MLO/3.png,Heatmap/R-MLO/3.png
+4,C,C,[],"[{""view"":""L-CC"",""categories"":[""Suspicious Calcification""],""bbox_xyxy"":[439.5539855957,1952.6600341797,498.23901367188,2003.8800048828]},{""view"":""L-MLO"",""categories"":[""Suspicious Calcification""],""bbox_xyxy"":[332.62899780273,1801.2900390625,392.68200683594,1866.3499755859]}]",4,1,unavailable,Heatmap/L-CC/4.png,Heatmap/R-CC/4.png,Heatmap/L-MLO/4.png,Heatmap/R-MLO/4.png
+5,B,B,[],[],1,1,unavailable,Heatmap/L-CC/5.png,Heatmap/R-CC/5.png,Heatmap/L-MLO/5.png,Heatmap/R-MLO/5.png
+6,C,C,[],[],2,2,unavailable,Heatmap/L-CC/6.png,Heatmap/R-CC/6.png,Heatmap/L-MLO/6.png,Heatmap/R-MLO/6.png
+7,B,B,[],[],1,1,unavailable,Heatmap/L-CC/7.png,Heatmap/R-CC/7.png,Heatmap/L-MLO/7.png,Heatmap/R-MLO/7.png
+8,C,C,[],[],1,2,unavailable,Heatmap/L-CC/8.png,Heatmap/R-CC/8.png,Heatmap/L-MLO/8.png,Heatmap/R-MLO/8.png
+9,D,D,[],[],2,2,unavailable,Heatmap/L-CC/9.png,Heatmap/R-CC/9.png,Heatmap/L-MLO/9.png,Heatmap/R-MLO/9.png
+10,C,C,"[{""view"":""R-CC"",""categories"":[""Mass""],""bbox_xyxy"":[2216.669921875,983.67102050781,2659.7700195312,1460.2800292969]},{""view"":""R-MLO"",""categories"":[""Suspicious Calcification"",""Mass""],""bbox_xyxy"":[2241.3100585938,1548.1700439453,2646.8601074219,2007.2299804688]}]","[{""view"":""R-MLO"",""categories"":[""Suspicious Calcification"",""Mass""],""bbox_xyxy"":[2241.3100585938,1548.1700439453,2646.8601074219,2007.2299804688]}]",2,4,unavailable,Heatmap/L-CC/10.png,Heatmap/R-CC/10.png,Heatmap/L-MLO/10.png,Heatmap/R-MLO/10.png
+11,C,C,[],[],2,2,unavailable,Heatmap/L-CC/11.png,Heatmap/R-CC/11.png,Heatmap/L-MLO/11.png,Heatmap/R-MLO/11.png
+12,C,C,"[{""view"":""L-MLO"",""categories"":[""Mass""],""bbox_xyxy"":[187.73500061035,1143.6899414062,476.61499023438,1469.5200195312]}]",[],3,1,unavailable,Heatmap/L-CC/12.png,Heatmap/R-CC/12.png,Heatmap/L-MLO/12.png,Heatmap/R-MLO/12.png
+13,B,B,[],[],1,1,unavailable,Heatmap/L-CC/13.png,Heatmap/R-CC/13.png,Heatmap/L-MLO/13.png,Heatmap/R-MLO/13.png
+14,B,B,[],[],1,1,unavailable,Heatmap/L-CC/14.png,Heatmap/R-CC/14.png,Heatmap/L-MLO/14.png,Heatmap/R-MLO/14.png
+15,D,D,[],[],1,1,unavailable,Heatmap/L-CC/15.png,Heatmap/R-CC/15.png,Heatmap/L-MLO/15.png,Heatmap/R-MLO/15.png
+16,C,C,[],[],1,1,unavailable,Heatmap/L-CC/16.png,Heatmap/R-CC/16.png,Heatmap/L-MLO/16.png,Heatmap/R-MLO/16.png
+17,D,D,[],[],1,1,unavailable,Heatmap/L-CC/17.png,Heatmap/R-CC/17.png,Heatmap/L-MLO/17.png,Heatmap/R-MLO/17.png
+18,C,C,[],[],2,1,unavailable,Heatmap/L-CC/18.png,Heatmap/R-CC/18.png,Heatmap/L-MLO/18.png,Heatmap/R-MLO/18.png
+19,C,B,[],[],1,1,unavailable,Heatmap/L-CC/19.png,Heatmap/R-CC/19.png,Heatmap/L-MLO/19.png,Heatmap/R-MLO/19.png
+20,B,B,[],[],2,1,unavailable,Heatmap/L-CC/20.png,Heatmap/R-CC/20.png,Heatmap/L-MLO/20.png,Heatmap/R-MLO/20.png
+21,C,C,[],[],1,1,unavailable,Heatmap/L-CC/21.png,Heatmap/R-CC/21.png,Heatmap/L-MLO/21.png,Heatmap/R-MLO/21.png
+22,C,C,[],[],1,1,unavailable,Heatmap/L-CC/22.png,Heatmap/R-CC/22.png,Heatmap/L-MLO/22.png,Heatmap/R-MLO/22.png
+23,D,D,[],[],1,1,unavailable,Heatmap/L-CC/23.png,Heatmap/R-CC/23.png,Heatmap/L-MLO/23.png,Heatmap/R-MLO/23.png
+24,C,C,[],[],1,1,unavailable,Heatmap/L-CC/24.png,Heatmap/R-CC/24.png,Heatmap/L-MLO/24.png,Heatmap/R-MLO/24.png
+25,B,B,[],[],2,1,unavailable,Heatmap/L-CC/25.png,Heatmap/R-CC/25.png,Heatmap/L-MLO/25.png,Heatmap/R-MLO/25.png
+26,C,C,"[{""view"":""L-CC"",""categories"":[""Mass""],""bbox_xyxy"":[347.21899414062,1493.2800292969,791.20300292969,2061.7199707031]},{""view"":""R-CC"",""categories"":[""Mass""],""bbox_xyxy"":[2156.9699707031,1779.8299560547,2528.5100097656,2224.2900390625]},{""view"":""L-MLO"",""categories"":[""Mass""],""bbox_xyxy"":[384.39099121094,1576.3299560547,797.69897460938,2054.7600097656]},{""view"":""R-MLO"",""categories"":[""Mass""],""bbox_xyxy"":[2147.2700195312,1982.5200195312,2524.25,2382.8400878906]}]",[],3,3,unavailable,Heatmap/L-CC/26.png,Heatmap/R-CC/26.png,Heatmap/L-MLO/26.png,Heatmap/R-MLO/26.png
+27,C,C,[],[],1,1,unavailable,Heatmap/L-CC/27.png,Heatmap/R-CC/27.png,Heatmap/L-MLO/27.png,Heatmap/R-MLO/27.png
+28,B,B,[],[],1,1,unavailable,Heatmap/L-CC/28.png,Heatmap/R-CC/28.png,Heatmap/L-MLO/28.png,Heatmap/R-MLO/28.png
+29,C,C,"[{""view"":""R-CC"",""categories"":[""Mass""],""bbox_xyxy"":[2664.0200195312,2191.669921875,2793.8200683594,2327.6499023438]},{""view"":""R-MLO"",""categories"":[""Mass""],""bbox_xyxy"":[2639.2900390625,1848.6199951172,2787.6398925781,1987.6999511719]},{""view"":""R-MLO"",""categories"":[""Mass""],""bbox_xyxy"":[2602.6298828125,1589.4799804688,2718.8999023438,1717.2900390625]}]",[],1,4,unavailable,Heatmap/L-CC/29.png,Heatmap/R-CC/29.png,Heatmap/L-MLO/29.png,Heatmap/R-MLO/29.png
+30,C,C,[],[],1,1,unavailable,Heatmap/L-CC/30.png,Heatmap/R-CC/30.png,Heatmap/L-MLO/30.png,Heatmap/R-MLO/30.png
+31,D,D,[],[],1,1,unavailable,Heatmap/L-CC/31.png,Heatmap/R-CC/31.png,Heatmap/L-MLO/31.png,Heatmap/R-MLO/31.png
+32,C,C,[],[],2,1,unavailable,Heatmap/L-CC/32.png,Heatmap/R-CC/32.png,Heatmap/L-MLO/32.png,Heatmap/R-MLO/32.png
+33,D,D,[],[],1,2,unavailable,Heatmap/L-CC/33.png,Heatmap/R-CC/33.png,Heatmap/L-MLO/33.png,Heatmap/R-MLO/33.png
+34,C,C,[],[],1,1,unavailable,Heatmap/L-CC/34.png,Heatmap/R-CC/34.png,Heatmap/L-MLO/34.png,Heatmap/R-MLO/34.png
+35,C,C,[],[],2,2,unavailable,Heatmap/L-CC/35.png,Heatmap/R-CC/35.png,Heatmap/L-MLO/35.png,Heatmap/R-MLO/35.png
+36,C,C,[],[],2,1,unavailable,Heatmap/L-CC/36.png,Heatmap/R-CC/36.png,Heatmap/L-MLO/36.png,Heatmap/R-MLO/36.png
+37,B,B,"[{""view"":""L-CC"",""categories"":[""Mass""],""bbox_xyxy"":[445.74200439452994,1434.75,678.27099609375,1740.4799804688]},{""view"":""L-MLO"",""categories"":[""Mass""],""bbox_xyxy"":[643.82202148438,1912.7199707031,885.9400374178238,2228.783057303257]}]","[{""view"":""L-CC"",""categories"":[""Suspicious Calcification""],""bbox_xyxy"":[558.7863986695659,1525.4398356902534,722.4816661688204,1656.396049689657]},{""view"":""L-MLO"",""categories"":[""Suspicious Calcification""],""bbox_xyxy"":[763.8772420860678,2026.8246141179884,879.2820667633644,2182.9170372392036]}]",5,1,unavailable,Heatmap/L-CC/37.png,Heatmap/R-CC/37.png,Heatmap/L-MLO/37.png,Heatmap/R-MLO/37.png
+38,C,C,[],[],1,1,unavailable,Heatmap/L-CC/38.png,Heatmap/R-CC/38.png,Heatmap/L-MLO/38.png,Heatmap/R-MLO/38.png
+39,C,C,[],[],1,1,unavailable,Heatmap/L-CC/39.png,Heatmap/R-CC/39.png,Heatmap/L-MLO/39.png,Heatmap/R-MLO/39.png
+40,C,C,[],[],1,2,unavailable,Heatmap/L-CC/40.png,Heatmap/R-CC/40.png,Heatmap/L-MLO/40.png,Heatmap/R-MLO/40.png
+41,C,C,[],[],1,1,unavailable,Heatmap/L-CC/41.png,Heatmap/R-CC/41.png,Heatmap/L-MLO/41.png,Heatmap/R-MLO/41.png
+42,C,C,[],[],1,1,unavailable,Heatmap/L-CC/42.png,Heatmap/R-CC/42.png,Heatmap/L-MLO/42.png,Heatmap/R-MLO/42.png
+43,C,C,[],[],1,3,unavailable,Heatmap/L-CC/43.png,Heatmap/R-CC/43.png,Heatmap/L-MLO/43.png,Heatmap/R-MLO/43.png
+44,C,C,[],[],1,2,unavailable,Heatmap/L-CC/44.png,Heatmap/R-CC/44.png,Heatmap/L-MLO/44.png,Heatmap/R-MLO/44.png
+45,C,C,[],[],1,1,unavailable,Heatmap/L-CC/45.png,Heatmap/R-CC/45.png,Heatmap/L-MLO/45.png,Heatmap/R-MLO/45.png
+46,C,C,[],[],1,1,unavailable,Heatmap/L-CC/46.png,Heatmap/R-CC/46.png,Heatmap/L-MLO/46.png,Heatmap/R-MLO/46.png
+47,C,C,[],[],1,1,unavailable,Heatmap/L-CC/47.png,Heatmap/R-CC/47.png,Heatmap/L-MLO/47.png,Heatmap/R-MLO/47.png
+48,B,C,"[{""view"":""L-CC"",""categories"":[""Mass""],""bbox_xyxy"":[119.17099761963,1196.3499755859,598.53900146484,1575.3800048828]},{""view"":""L-CC"",""categories"":[""Mass""],""bbox_xyxy"":[37.361499786377,888.85400390625,340.4049987793,1151.8299560547]},{""view"":""L-MLO"",""categories"":[""Mass""],""bbox_xyxy"":[365.37600708008,1496.4000244141,597.35998535156,1788.0999755859]},{""view"":""L-MLO"",""categories"":[""Mass""],""bbox_xyxy"":[615.89099121094,1462.0799560547,974.84899902344,1984.3900146484]}]","[{""view"":""L-CC"",""categories"":[""Suspicious Calcification""],""bbox_xyxy"":[177.84983812042174,961.2023790240761,220.08572342852534,1011.0407236876383]},{""view"":""L-CC"",""categories"":[""Suspicious Calcification""],""bbox_xyxy"":[252.20500183105,1298.1700439453,319.83599853516,1422.2800292969]},{""view"":""L-MLO"",""categories"":[""Suspicious Calcification""],""bbox_xyxy"":[527.74102783203,1318.7700195312,599.26898193359,1478.1800537109]},{""view"":""L-MLO"",""categories"":[""Suspicious Calcification""],""bbox_xyxy"":[606.96899414062,1776.4300537109,670.79901123047,1872.5200195312]}]",5,1,unavailable,Heatmap/L-CC/48.png,Heatmap/R-CC/48.png,Heatmap/L-MLO/48.png,Heatmap/R-MLO/48.png
+49,C,C,[],[],1,1,unavailable,Heatmap/L-CC/49.png,Heatmap/R-CC/49.png,Heatmap/L-MLO/49.png,Heatmap/R-MLO/49.png
+50,C,C,[],[],1,1,unavailable,Heatmap/L-CC/50.png,Heatmap/R-CC/50.png,Heatmap/L-MLO/50.png,Heatmap/R-MLO/50.png
+51,C,C,[],[],2,1,unavailable,Heatmap/L-CC/51.png,Heatmap/R-CC/51.png,Heatmap/L-MLO/51.png,Heatmap/R-MLO/51.png
+52,C,C,[],[],3,1,unavailable,Heatmap/L-CC/52.png,Heatmap/R-CC/52.png,Heatmap/L-MLO/52.png,Heatmap/R-MLO/52.png
+53,C,C,[],[],1,1,unavailable,Heatmap/L-CC/53.png,Heatmap/R-CC/53.png,Heatmap/L-MLO/53.png,Heatmap/R-MLO/53.png
+54,C,C,[],[],2,2,unavailable,Heatmap/L-CC/54.png,Heatmap/R-CC/54.png,Heatmap/L-MLO/54.png,Heatmap/R-MLO/54.png
+55,C,C,[],"[{""view"":""L-CC"",""categories"":[""Suspicious Calcification""],""bbox_xyxy"":[94.24670617618943,324.5350441287029,433.4896471124914,815.271970139613]},{""view"":""L-CC"",""categories"":[""Suspicious Calcification""],""bbox_xyxy"":[403.708778251671,930.5109844271354,651.0194718350057,1089.7738918132618]},{""view"":""L-MLO"",""categories"":[""Suspicious Calcification""],""bbox_xyxy"":[390.70199584961,730.9110107421901,626.02899169922,1247.0899658203]},{""view"":""L-MLO"",""categories"":[""Suspicious Calcification""],""bbox_xyxy"":[527.26800537109,1419.1500244141,690.84002685547,1635.1800537109]}]",4,2,unavailable,Heatmap/L-CC/55.png,Heatmap/R-CC/55.png,Heatmap/L-MLO/55.png,Heatmap/R-MLO/55.png
+56,C,C,"[{""view"":""R-CC"",""categories"":[""Mass""],""bbox_xyxy"":[2541.5400390625,1831.8000488281,2656.9899902344,1963.0600585938]},{""view"":""R-MLO"",""categories"":[""Mass""],""bbox_xyxy"":[2492.6101074219,1878.3000488281,2596.6000976562,1974.3000488281]}]",[],1,3,unavailable,Heatmap/L-CC/56.png,Heatmap/R-CC/56.png,Heatmap/L-MLO/56.png,Heatmap/R-MLO/56.png
+57,D,D,[],[],1,3,unavailable,Heatmap/L-CC/57.png,Heatmap/R-CC/57.png,Heatmap/L-MLO/57.png,Heatmap/R-MLO/57.png
+58,C,C,[],[],2,1,unavailable,Heatmap/L-CC/58.png,Heatmap/R-CC/58.png,Heatmap/L-MLO/58.png,Heatmap/R-MLO/58.png
+59,C,C,[],[],1,1,unavailable,Heatmap/L-CC/59.png,Heatmap/R-CC/59.png,Heatmap/L-MLO/59.png,Heatmap/R-MLO/59.png
+60,C,C,[],[],1,1,unavailable,Heatmap/L-CC/60.png,Heatmap/R-CC/60.png,Heatmap/L-MLO/60.png,Heatmap/R-MLO/60.png
+61,C,C,"[{""view"":""L-CC"",""categories"":[""Mass""],""bbox_xyxy"":[209.50100708008,1379.5300292969,510.84600830078,1688.3100585938]},{""view"":""L-MLO"",""categories"":[""Mass""],""bbox_xyxy"":[292.33801269531,1603.9300537109,500.95901489258,1809.0699462891]}]",[],3,1,unavailable,Heatmap/L-CC/61.png,Heatmap/R-CC/61.png,Heatmap/L-MLO/61.png,Heatmap/R-MLO/61.png
+62,C,C,[],[],1,1,unavailable,Heatmap/L-CC/62.png,Heatmap/R-CC/62.png,Heatmap/L-MLO/62.png,Heatmap/R-MLO/62.png
+63,C,C,[],[],1,2,unavailable,Heatmap/L-CC/63.png,Heatmap/R-CC/63.png,Heatmap/L-MLO/63.png,Heatmap/R-MLO/63.png
+64,C,C,[],[],1,1,unavailable,Heatmap/L-CC/64.png,Heatmap/R-CC/64.png,Heatmap/L-MLO/64.png,Heatmap/R-MLO/64.png
+65,B,B,[],[],2,1,unavailable,Heatmap/L-CC/65.png,Heatmap/R-CC/65.png,Heatmap/L-MLO/65.png,Heatmap/R-MLO/65.png
+66,C,C,[],[],1,1,unavailable,Heatmap/L-CC/66.png,Heatmap/R-CC/66.png,Heatmap/L-MLO/66.png,Heatmap/R-MLO/66.png
+67,D,D,[],[],1,2,unavailable,Heatmap/L-CC/67.png,Heatmap/R-CC/67.png,Heatmap/L-MLO/67.png,Heatmap/R-MLO/67.png
+68,C,C,[],[],1,1,unavailable,Heatmap/L-CC/68.png,Heatmap/R-CC/68.png,Heatmap/L-MLO/68.png,Heatmap/R-MLO/68.png
+69,C,C,[],[],1,1,unavailable,Heatmap/L-CC/69.png,Heatmap/R-CC/69.png,Heatmap/L-MLO/69.png,Heatmap/R-MLO/69.png
+70,C,C,[],[],2,1,unavailable,Heatmap/L-CC/70.png,Heatmap/R-CC/70.png,Heatmap/L-MLO/70.png,Heatmap/R-MLO/70.png
+71,C,C,[],[],1,3,unavailable,Heatmap/L-CC/71.png,Heatmap/R-CC/71.png,Heatmap/L-MLO/71.png,Heatmap/R-MLO/71.png
+72,C,C,[],[],1,1,unavailable,Heatmap/L-CC/72.png,Heatmap/R-CC/72.png,Heatmap/L-MLO/72.png,Heatmap/R-MLO/72.png
+73,C,C,[],[],2,1,unavailable,Heatmap/L-CC/73.png,Heatmap/R-CC/73.png,Heatmap/L-MLO/73.png,Heatmap/R-MLO/73.png
+74,C,C,[],[],1,1,unavailable,Heatmap/L-CC/74.png,Heatmap/R-CC/74.png,Heatmap/L-MLO/74.png,Heatmap/R-MLO/74.png
+75,C,C,[],[],2,2,unavailable,Heatmap/L-CC/75.png,Heatmap/R-CC/75.png,Heatmap/L-MLO/75.png,Heatmap/R-MLO/75.png
+76,C,C,[],[],1,1,unavailable,Heatmap/L-CC/76.png,Heatmap/R-CC/76.png,Heatmap/L-MLO/76.png,Heatmap/R-MLO/76.png
+77,D,D,[],[],1,1,unavailable,Heatmap/L-CC/77.png,Heatmap/R-CC/77.png,Heatmap/L-MLO/77.png,Heatmap/R-MLO/77.png
+78,B,B,[],[],1,1,unavailable,Heatmap/L-CC/78.png,Heatmap/R-CC/78.png,Heatmap/L-MLO/78.png,Heatmap/R-MLO/78.png
+79,C,C,[],[],2,1,unavailable,Heatmap/L-CC/79.png,Heatmap/R-CC/79.png,Heatmap/L-MLO/79.png,Heatmap/R-MLO/79.png
+80,C,C,[],[],2,1,unavailable,Heatmap/L-CC/80.png,Heatmap/R-CC/80.png,Heatmap/L-MLO/80.png,Heatmap/R-MLO/80.png
+81,D,D,[],[],2,1,unavailable,Heatmap/L-CC/81.png,Heatmap/R-CC/81.png,Heatmap/L-MLO/81.png,Heatmap/R-MLO/81.png
+82,C,C,[],[],1,1,unavailable,Heatmap/L-CC/82.png,Heatmap/R-CC/82.png,Heatmap/L-MLO/82.png,Heatmap/R-MLO/82.png
+83,C,C,[],[],1,3,unavailable,Heatmap/L-CC/83.png,Heatmap/R-CC/83.png,Heatmap/L-MLO/83.png,Heatmap/R-MLO/83.png
+84,C,C,[],[],1,1,unavailable,Heatmap/L-CC/84.png,Heatmap/R-CC/84.png,Heatmap/L-MLO/84.png,Heatmap/R-MLO/84.png
+85,C,C,[],[],1,1,unavailable,Heatmap/L-CC/85.png,Heatmap/R-CC/85.png,Heatmap/L-MLO/85.png,Heatmap/R-MLO/85.png
+86,C,C,[],[],1,1,unavailable,Heatmap/L-CC/86.png,Heatmap/R-CC/86.png,Heatmap/L-MLO/86.png,Heatmap/R-MLO/86.png
+87,C,C,[],[],1,1,unavailable,Heatmap/L-CC/87.png,Heatmap/R-CC/87.png,Heatmap/L-MLO/87.png,Heatmap/R-MLO/87.png
+88,C,C,[],[],2,1,unavailable,Heatmap/L-CC/88.png,Heatmap/R-CC/88.png,Heatmap/L-MLO/88.png,Heatmap/R-MLO/88.png
+89,C,C,[],[],1,1,unavailable,Heatmap/L-CC/89.png,Heatmap/R-CC/89.png,Heatmap/L-MLO/89.png,Heatmap/R-MLO/89.png
+90,C,C,[],[],2,2,unavailable,Heatmap/L-CC/90.png,Heatmap/R-CC/90.png,Heatmap/L-MLO/90.png,Heatmap/R-MLO/90.png
+91,C,C,[],[],1,1,unavailable,Heatmap/L-CC/91.png,Heatmap/R-CC/91.png,Heatmap/L-MLO/91.png,Heatmap/R-MLO/91.png
+92,C,C,[],[],1,1,unavailable,Heatmap/L-CC/92.png,Heatmap/R-CC/92.png,Heatmap/L-MLO/92.png,Heatmap/R-MLO/92.png
+93,C,C,[],[],1,1,unavailable,Heatmap/L-CC/93.png,Heatmap/R-CC/93.png,Heatmap/L-MLO/93.png,Heatmap/R-MLO/93.png
+94,C,C,"[{""view"":""R-CC"",""categories"":[""Mass""],""bbox_xyxy"":[2446.5400390625,1486.0600585938,2565.419921875,1584.8599853516]},{""view"":""R-MLO"",""categories"":[""Mass""],""bbox_xyxy"":[2259.0700683594,1401.6400146484,2349.3999023438,1493.8399658203]}]",[],2,3,unavailable,Heatmap/L-CC/94.png,Heatmap/R-CC/94.png,Heatmap/L-MLO/94.png,Heatmap/R-MLO/94.png
+95,C,C,[],[],1,1,unavailable,Heatmap/L-CC/95.png,Heatmap/R-CC/95.png,Heatmap/L-MLO/95.png,Heatmap/R-MLO/95.png
+96,C,C,[],[],1,1,unavailable,Heatmap/L-CC/96.png,Heatmap/R-CC/96.png,Heatmap/L-MLO/96.png,Heatmap/R-MLO/96.png
+97,D,D,[],[],1,2,unavailable,Heatmap/L-CC/97.png,Heatmap/R-CC/97.png,Heatmap/L-MLO/97.png,Heatmap/R-MLO/97.png
+98,D,D,[],[],2,1,unavailable,Heatmap/L-CC/98.png,Heatmap/R-CC/98.png,Heatmap/L-MLO/98.png,Heatmap/R-MLO/98.png
+99,C,C,[],[],1,1,unavailable,Heatmap/L-CC/99.png,Heatmap/R-CC/99.png,Heatmap/L-MLO/99.png,Heatmap/R-MLO/99.png
+100,D,D,[],[],1,2,unavailable,Heatmap/L-CC/100.png,Heatmap/R-CC/100.png,Heatmap/L-MLO/100.png,Heatmap/R-MLO/100.png

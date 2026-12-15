@@ -1,27 +1,23 @@
 """Download authorized VinDr-Mammo data directly to a private local directory.
 
-Run from your own computer. Credentials are prompted, never stored.
+Run after signing in with the official PhysioNet client:
+physionet login --base-url https://www.physionet.org
 Source: https://physionet.org/content/vindr-mammo/1.0.0/
 """
 import argparse
 import ast
 import csv
-import getpass
-import hashlib
 import json
 import math
 import re
-import time
 from collections import defaultdict
 from pathlib import Path
-from urllib.request import (
-    HTTPBasicAuthHandler, HTTPPasswordMgrWithDefaultRealm,
-    Request, build_opener,
-)
 
-BASE = "https://physionet.org/files/vindr-mammo/1.0.0/"
-ROOT = Path(__file__).resolve().parents[1] / "VinDr"
-RAW = ROOT / "Sources"
+PROJECT = "vindr-mammo"
+VERSION = "1.0.0"
+BASE_URL = "https://www.physionet.org"
+ROOT = Path(__file__).resolve().parents[1]
+RAW = ROOT / "Sources" / "local" / "VinDr"
 VIEWS = ("L-CC", "R-CC", "L-MLO", "R-MLO")
 HEATS = [v + "_Heatmap" for v in VIEWS]
 HEADERS = {
@@ -35,45 +31,10 @@ HEADERS = {
 }
 
 
-def sha256(path):
-    with path.open("rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest() if hasattr(hashlib, "file_digest") else old_hash(f)
-
-
-def old_hash(f):
-    h = hashlib.sha256()
-    for chunk in iter(lambda: f.read(1024 * 1024), b""):
-        h.update(chunk)
-    return h.hexdigest()
-
-
-def download(opener, relative, target, expected=None):
-    if target.is_file() and expected and sha256(target) == expected:
-        return
-    target.parent.mkdir(parents=True, exist_ok=True)
-    temp = target.with_suffix(target.suffix + ".part")
-    for attempt in range(3):
-        try:
-            with opener.open(Request(BASE + relative, headers={"User-Agent": "VinDr research downloader"}), timeout=120) as response:
-                with temp.open("wb") as f:
-                    while chunk := response.read(1024 * 1024):
-                        f.write(chunk)
-            if expected and sha256(temp) != expected:
-                raise ValueError("SHA256 mismatch: " + relative)
-            if not temp.stat().st_size:
-                raise ValueError("Empty download")
-            temp.replace(target)
-            return
-        except Exception:
-            temp.unlink(missing_ok=True)
-            if attempt == 2:
-                raise
-            time.sleep(2 ** attempt)
-
-
-def checksums(opener):
+def checksums(client):
     path = RAW / "SHA256SUMS.txt"
-    download(opener, "SHA256SUMS.txt", path)
+    if client is not None:
+        client.projects.download_checksums(PROJECT, VERSION, str(path))
     checks = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         m = re.fullmatch(r"([0-9a-fA-F]{64})\s+[* ]?(.+)", line.strip())
@@ -122,23 +83,26 @@ def metadata_ages(rows):
     ages = defaultdict(set)
     for row in rows:
         normalized = {re.sub(r"[^a-z0-9]", "", k.lower()): v for k, v in row.items() if k}
-        image = normalized.get("imageid")
-        age = parse_age(normalized.get("patientage", normalized.get("age")))
+        image = normalized.get("imageid") or normalized.get("sopinstanceuid")
+        age = parse_age(normalized.get("patientage", normalized.get("patientsage", normalized.get("age"))))
         if image and age is not None:
             ages[image].add(age)
     return {key: next(iter(values)) for key, values in ages.items() if len(values) == 1}
 
 
-def make_view(opener, checks, row, annotations, case, view, csv_only=False, ages=None):
+def image_source(checks, row):
     study, image = row["study_id"], row["image_id"]
     if not all(re.fullmatch(r"[A-Za-z0-9_-]+", key) for key in (study, image)):
         raise ValueError("Invalid image identifier")
-    source = f"images/{study}/{image}.dicom"
-    if source not in checks:
-        alternate = f"images/{study}/{image}.dcm"
-        if alternate not in checks:
-            raise ValueError("Image not in official checksums")
-        source = alternate
+    for extension in ("dicom", "dcm"):
+        source = f"images/{study}/{image}.{extension}"
+        if source in checks:
+            return source
+    raise ValueError("Image not in official checksums")
+
+
+def make_view(row, annotations, case, view, csv_only=False, ages=None):
+    image = row["image_id"]
     dest = f"Images/{view}/{case}.dcm"
     h, w = int(row["height"]), int(row["width"])
     if h <= 0 or w <= 0:
@@ -146,7 +110,6 @@ def make_view(opener, checks, row, annotations, case, view, csv_only=False, ages
     age = (ages or {}).get(image)
     if not csv_only:
         import pydicom
-        download(opener, source, ROOT / dest, checks[source])
         ds = pydicom.dcmread(ROOT / dest)
         if (int(ds.Rows), int(ds.Columns)) != (h, w) or "PixelData" not in ds:
             raise ValueError("DICOM does not match annotated dimensions")
@@ -175,16 +138,15 @@ def make_view(opener, checks, row, annotations, case, view, csv_only=False, ages
     if negative and lesions:
         raise ValueError("Conflicting normal and positive annotations")
     heatpath = f"Heatmap/{view}/{case}.png"
-    if not csv_only:
-        import cv2
-        import numpy as np
-        mask = np.zeros((h, w), dtype=np.uint8)
-        for lesion in lesions:
-            x0, y0, x1, y1 = lesion["bbox_xyxy"]
-            mask[math.floor(y0):math.ceil(y1), math.floor(x0):math.ceil(x1)] = 255
-        (ROOT / heatpath).parent.mkdir(parents=True, exist_ok=True)
-        if not cv2.imwrite(str(ROOT / heatpath), mask):
-            raise OSError("Heatmap write failed")
+    import cv2
+    import numpy as np
+    mask = np.zeros((h, w), dtype=np.uint8)
+    for lesion in lesions:
+        x0, y0, x1, y1 = lesion["bbox_xyxy"]
+        mask[math.floor(y0):math.ceil(y1), math.floor(x0):math.ceil(x1)] = 255
+    (ROOT / heatpath).parent.mkdir(parents=True, exist_ok=True)
+    if not cv2.imwrite(str(ROOT / heatpath), mask):
+        raise OSError("Heatmap write failed")
     description = json_text({"view": view, "height": h, "width": w,
                              "density": density[1], "annotated_findings": lesions,
                              "no_finding_annotated": negative})
@@ -197,7 +159,7 @@ def make_view(opener, checks, row, annotations, case, view, csv_only=False, ages
 
 def write_tables(tables):
     for name, headers in HEADERS.items():
-        target = ROOT / name
+        target = (RAW if name == "splits.csv" else ROOT) / name
         pending = target.with_suffix(".csv.part")
         with pending.open("w", encoding="utf-8", newline="") as f:
             writer = csv.writer(f)
@@ -211,21 +173,32 @@ def main():
     parser.add_argument("--limit", type=int, default=100,
                         help="Maximum exams (default 100; range 1-100)")
     parser.add_argument("--split", choices=["training", "test", "all"], default="all")
-    parser.add_argument("--csv-only", action="store_true", help="Generate annotation tables without downloading DICOMs or rendering heatmap files")
+    parser.add_argument("--csv-only", action="store_true", help="Generate annotation tables and box masks without downloading DICOMs")
     args = parser.parse_args()
     if not 1 <= args.limit <= 100:
         parser.error("--limit must be between 1 and 100 due to desktop resource limits")
-    username = input("PhysioNet username: ").strip()
-    password = getpass.getpass("PhysioNet password: ")
-    manager = HTTPPasswordMgrWithDefaultRealm()
-    manager.add_password(None, BASE, username, password)
-    opener = build_opener(HTTPBasicAuthHandler(manager))
-    del password
+    try:
+        from physionet import PhysioNetClient, download
+        from physionet.api.exceptions import ForbiddenError
+    except ImportError:
+        parser.exit(1, "Install the official PhysioNet client: python -m pip install physionet==0.11.0\n")
+
     RAW.mkdir(parents=True, exist_ok=True)
-    checks = checksums(opener)
-    for name in ("breast-level_annotations.csv", "finding_annotations.csv", "metadata.csv", "LICENSE.txt"):
-        download(opener, name, RAW / name, checks[name])
-    ages = metadata_ages(read_csv(RAW / "metadata.csv"))
+    if args.csv_only and (RAW / "SHA256SUMS.txt").exists():
+        checks = checksums(None)
+    else:
+        try:
+            with PhysioNetClient(base_url=BASE_URL) as client:
+                checks = checksums(client)
+            download(PROJECT, VERSION, output_dir=ROOT, files={
+                name: f"Sources/local/VinDr/{name}" for name in (
+                    "breast-level_annotations.csv", "finding_annotations.csv", "metadata.csv", "LICENSE.txt"
+                )
+            }, jobs=8, base_url=BASE_URL)
+        except ForbiddenError:
+            parser.exit(1, f"PhysioNet denied access. Run physionet login --base-url {BASE_URL} "
+                        "and confirm VinDr-Mammo access.\n")
+    image_ages = metadata_ages(read_csv(RAW / "metadata.csv"))
     exams = defaultdict(list)
     for row in read_csv(RAW / "breast-level_annotations.csv"):
         exams[row["study_id"]].append(row)
@@ -238,23 +211,39 @@ def main():
                 if args.split == "all" or rows[0]["split"] == args.split]
     if args.limit is not None:
         selected = selected[:args.limit]
+    planned_sources = {}
+    planning_errors = {}
+    for case, _, rows in selected:
+        try:
+            by_view = {f"{row['laterality']}-{row['view_position']}": row for row in rows}
+            if len(rows) != 4 or set(by_view) != set(VIEWS) or len({row["split"] for row in rows}) != 1:
+                raise ValueError("Not a complete four-view exam")
+            planned_sources.update({image_source(checks, by_view[view]): f"Images/{view}/{case}.dcm"
+                                    for view in VIEWS})
+        except ValueError as exc:
+            planning_errors[case] = str(exc)
+    if not args.csv_only and planned_sources:
+        try:
+            download(PROJECT, VERSION, output_dir=ROOT, files=planned_sources, jobs=8, base_url=BASE_URL)
+        except ForbiddenError:
+            parser.exit(1, "PhysioNet denied image downloads. Check your sign-in and dataset access.\n")
+
     for n, (case, study, rows) in enumerate(selected, 1):
         try:
+            if case in planning_errors:
+                raise ValueError(planning_errors[case])
             by_view = {f"{r['laterality']}-{r['view_position']}": r for r in rows}
-            splits = {r["split"] for r in rows}
-            if len(rows) != 4 or set(by_view) != set(VIEWS) or len(splits) != 1:
-                raise ValueError("Not a complete four-view exam")
-            results = [make_view(opener, checks, by_view[v],
+            results = [make_view(by_view[v],
                        findings[(study, by_view[v]["image_id"])], case, v,
-                       csv_only=args.csv_only, ages=ages) for v in VIEWS]
+                       csv_only=args.csv_only, ages=image_ages) for v in VIEWS]
             indexed = dict(zip(VIEWS, results))
             for side in ("L", "R"):
                 a, b = indexed[side + "-CC"], indexed[side + "-MLO"]
                 if (a["density"], a["birads"]) != (b["density"], b["birads"]):
                     raise ValueError("Conflicting breast-level annotations")
             left, right = indexed["L-CC"], indexed["R-CC"]
-            ages = {r["age"] for r in results}
-            age = next(iter(ages)) if len(ages) == 1 and None not in ages else ""
+            exam_ages = {r["age"] for r in results}
+            age = next(iter(exam_ages)) if len(exam_ages) == 1 and None not in exam_ages else ""
             lesions = [l for r in results for l in r["lesions"]]
             masses = [l for l in lesions if any(s.casefold() == "mass" for s in l["categories"])]
             calcs = [l for l in lesions if any("calcification" in s.casefold() for s in l["categories"])]
@@ -266,15 +255,16 @@ def main():
             tables["cv_input.csv"].append([case, *paths, *heats])
             tables["cv_output.csv"].append([case, *[r["description"] for r in results],
                                             *[r["heatmap_description"] for r in results]])
-            tables["splits.csv"].append([case, study, next(iter(splits))])
+            tables["splits.csv"].append([case, study, rows[0]["split"]])
             status = "CSV prepared; images pending" if args.csv_only else "local files prepared"
             print(f"{n}/{len(selected)}: exam {case}: {status}", flush=True)
         except Exception as exc:
             failures.append({"ID": case, "study_id": study, "error": str(exc)})
             print(f"{n}/{len(selected)}: exam {case} failed: {exc}", flush=True)
-        if n % 25 == 0:
-            write_tables(tables)
-    write_tables(tables)
+    if len(tables["Input.csv"]) == len(selected) == args.limit:
+        write_tables(tables)
+    else:
+        failures.append({"error": "Incomplete cohort. Existing CSVs retained."})
     (RAW / "download_report.json").write_text(json.dumps({
         "selected": len(selected), "completed": len(tables["Input.csv"]),
         "failures": failures, "split": args.split,

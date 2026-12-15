@@ -1,25 +1,101 @@
 ID,L-CC,R-CC,L-MLO,R-MLO,prev_L-CC,prev_R-CC,prev_L-MLO,prev_R-MLO,Patience_Age
-# ID: integer; locally assigned sequential ID.
-# L-CC: string; path to current left craniocaudal mammogram in Images/L-CC/.
-# R-CC: string; path to current right craniocaudal mammogram in Images/R-CC/.
-# L-MLO: string; path to current left mediolateral oblique mammogram in Images/L-MLO/.
-# R-MLO: string; path to current right mediolateral oblique mammogram in Images/R-MLO/.
-# prev_L-CC: path to Previous/L-CC/ or 0 if unavailable.
-# prev_R-CC: path to Previous/R-CC/ or 0 if unavailable.
-# prev_L-MLO: path to Previous/L-MLO/ or 0 if unavailable.
-# prev_R-MLO: path to Previous/R-MLO/ or 0 if unavailable.
-# Patience_Age: integer; age in years; round up by one year if birth month is after June (requested convention).
-# All image paths are relative to the Datasets directory.
-# Imported metadata only; image paths are planned destinations (files not downloaded). See Sources/IMPORT_STATUS.md before use.
-1,Images/L-CC/1.dcm,Images/R-CC/1.dcm,Images/L-MLO/1.dcm,Images/R-MLO/1.dcm,0,0,0,0,
-2,Images/L-CC/2.dcm,Images/R-CC/2.dcm,Images/L-MLO/2.dcm,Images/R-MLO/2.dcm,0,0,0,0,
-3,Images/L-CC/3.dcm,Images/R-CC/3.dcm,Images/L-MLO/3.dcm,Images/R-MLO/3.dcm,0,0,0,0,
-4,Images/L-CC/4.dcm,Images/R-CC/4.dcm,Images/L-MLO/4.dcm,Images/R-MLO/4.dcm,0,0,0,0,
-5,Images/L-CC/5.dcm,Images/R-CC/5.dcm,Images/L-MLO/5.dcm,Images/R-MLO/5.dcm,0,0,0,0,
-6,Images/L-CC/6.dcm,Images/R-CC/6.dcm,Images/L-MLO/6.dcm,Images/R-MLO/6.dcm,0,0,0,0,
-7,Images/L-CC/7.dcm,Images/R-CC/7.dcm,Images/L-MLO/7.dcm,Images/R-MLO/7.dcm,0,0,0,0,
+1,Images/L-CC/1.dcm,Images/R-CC/1.dcm,Images/L-MLO/1.dcm,Images/R-MLO/1.dcm,0,0,0,0,44
+2,Images/L-CC/2.dcm,Images/R-CC/2.dcm,Images/L-MLO/2.dcm,Images/R-MLO/2.dcm,0,0,0,0,51
+3,Images/L-CC/3.dcm,Images/R-CC/3.dcm,Images/L-MLO/3.dcm,Images/R-MLO/3.dcm,0,0,0,0,37
+4,Images/L-CC/4.dcm,Images/R-CC/4.dcm,Images/L-MLO/4.dcm,Images/R-MLO/4.dcm,0,0,0,0,44
+5,Images/L-CC/5.dcm,Images/R-CC/5.dcm,Images/L-MLO/5.dcm,Images/R-MLO/5.dcm,0,0,0,0,50
+6,Images/L-CC/6.dcm,Images/R-CC/6.dcm,Images/L-MLO/6.dcm,Images/R-MLO/6.dcm,0,0,0,0,44
+7,Images/L-CC/7.dcm,Images/R-CC/7.dcm,Images/L-MLO/7.dcm,Images/R-MLO/7.dcm,0,0,0,0,60
 8,Images/L-CC/8.dcm,Images/R-CC/8.dcm,Images/L-MLO/8.dcm,Images/R-MLO/8.dcm,0,0,0,0,
-9,Images/L-CC/9.dcm,Images/R-CC/9.dcm,Images/L-MLO/9.dcm,Images/R-MLO/9.dcm,0,0,0,0,
-10,Images/L-CC/10.dcm,Images/R-CC/10.dcm,Images/L-MLO/10.dcm,Images/R-MLO/10.dcm,0,0,0,0,
-11,Images/L-CC/11.dcm,Images/R-CC/11.dcm,Images/L-MLO/11.dcm,Images/R-MLO/11.dcm,0,0,0,0,
-12,Images/L-CC/12.dcm,Images/R-CC/12.dcm,Images/L-MLO/12.dcm,Images/R-MLO/12.dcm,0,0,0,0,
+9,Images/L-CC/9.dcm,Images/R-CC/9.dcm,Images/L-MLO/9.dcm,Images/R-MLO/9.dcm,0,0,0,0,27
+10,Images/L-CC/10.dcm,Images/R-CC/10.dcm,Images/L-MLO/10.dcm,Images/R-MLO/10.dcm,0,0,0,0,52
+11,Images/L-CC/11.dcm,Images/R-CC/11.dcm,Images/L-MLO/11.dcm,Images/R-MLO/11.dcm,0,0,0,0,42
+12,Images/L-CC/12.dcm,Images/R-CC/12.dcm,Images/L-MLO/12.dcm,Images/R-MLO/12.dcm,0,0,0,0,49
+13,Images/L-CC/13.dcm,Images/R-CC/13.dcm,Images/L-MLO/13.dcm,Images/R-MLO/13.dcm,0,0,0,0,64
+14,Images/L-CC/14.dcm,Images/R-CC/14.dcm,Images/L-MLO/14.dcm,Images/R-MLO/14.dcm,0,0,0,0,49
+15,Images/L-CC/15.dcm,Images/R-CC/15.dcm,Images/L-MLO/15.dcm,Images/R-MLO/15.dcm,0,0,0,0,26
+16,Images/L-CC/16.dcm,Images/R-CC/16.dcm,Images/L-MLO/16.dcm,Images/R-MLO/16.dcm,0,0,0,0,44
+17,Images/L-CC/17.dcm,Images/R-CC/17.dcm,Images/L-MLO/17.dcm,Images/R-MLO/17.dcm,0,0,0,0,42
+18,Images/L-CC/18.dcm,Images/R-CC/18.dcm,Images/L-MLO/18.dcm,Images/R-MLO/18.dcm,0,0,0,0,43
+19,Images/L-CC/19.dcm,Images/R-CC/19.dcm,Images/L-MLO/19.dcm,Images/R-MLO/19.dcm,0,0,0,0,49
+20,Images/L-CC/20.dcm,Images/R-CC/20.dcm,Images/L-MLO/20.dcm,Images/R-MLO/20.dcm,0,0,0,0,54
+21,Images/L-CC/21.dcm,Images/R-CC/21.dcm,Images/L-MLO/21.dcm,Images/R-MLO/21.dcm,0,0,0,0,37
+22,Images/L-CC/22.dcm,Images/R-CC/22.dcm,Images/L-MLO/22.dcm,Images/R-MLO/22.dcm,0,0,0,0,46
+23,Images/L-CC/23.dcm,Images/R-CC/23.dcm,Images/L-MLO/23.dcm,Images/R-MLO/23.dcm,0,0,0,0,40
+24,Images/L-CC/24.dcm,Images/R-CC/24.dcm,Images/L-MLO/24.dcm,Images/R-MLO/24.dcm,0,0,0,0,43
+25,Images/L-CC/25.dcm,Images/R-CC/25.dcm,Images/L-MLO/25.dcm,Images/R-MLO/25.dcm,0,0,0,0,45
+26,Images/L-CC/26.dcm,Images/R-CC/26.dcm,Images/L-MLO/26.dcm,Images/R-MLO/26.dcm,0,0,0,0,48
+27,Images/L-CC/27.dcm,Images/R-CC/27.dcm,Images/L-MLO/27.dcm,Images/R-MLO/27.dcm,0,0,0,0,
+28,Images/L-CC/28.dcm,Images/R-CC/28.dcm,Images/L-MLO/28.dcm,Images/R-MLO/28.dcm,0,0,0,0,
+29,Images/L-CC/29.dcm,Images/R-CC/29.dcm,Images/L-MLO/29.dcm,Images/R-MLO/29.dcm,0,0,0,0,49
+30,Images/L-CC/30.dcm,Images/R-CC/30.dcm,Images/L-MLO/30.dcm,Images/R-MLO/30.dcm,0,0,0,0,49
+31,Images/L-CC/31.dcm,Images/R-CC/31.dcm,Images/L-MLO/31.dcm,Images/R-MLO/31.dcm,0,0,0,0,43
+32,Images/L-CC/32.dcm,Images/R-CC/32.dcm,Images/L-MLO/32.dcm,Images/R-MLO/32.dcm,0,0,0,0,
+33,Images/L-CC/33.dcm,Images/R-CC/33.dcm,Images/L-MLO/33.dcm,Images/R-MLO/33.dcm,0,0,0,0,50
+34,Images/L-CC/34.dcm,Images/R-CC/34.dcm,Images/L-MLO/34.dcm,Images/R-MLO/34.dcm,0,0,0,0,45
+35,Images/L-CC/35.dcm,Images/R-CC/35.dcm,Images/L-MLO/35.dcm,Images/R-MLO/35.dcm,0,0,0,0,
+36,Images/L-CC/36.dcm,Images/R-CC/36.dcm,Images/L-MLO/36.dcm,Images/R-MLO/36.dcm,0,0,0,0,36
+37,Images/L-CC/37.dcm,Images/R-CC/37.dcm,Images/L-MLO/37.dcm,Images/R-MLO/37.dcm,0,0,0,0,
+38,Images/L-CC/38.dcm,Images/R-CC/38.dcm,Images/L-MLO/38.dcm,Images/R-MLO/38.dcm,0,0,0,0,53
+39,Images/L-CC/39.dcm,Images/R-CC/39.dcm,Images/L-MLO/39.dcm,Images/R-MLO/39.dcm,0,0,0,0,60
+40,Images/L-CC/40.dcm,Images/R-CC/40.dcm,Images/L-MLO/40.dcm,Images/R-MLO/40.dcm,0,0,0,0,
+41,Images/L-CC/41.dcm,Images/R-CC/41.dcm,Images/L-MLO/41.dcm,Images/R-MLO/41.dcm,0,0,0,0,51
+42,Images/L-CC/42.dcm,Images/R-CC/42.dcm,Images/L-MLO/42.dcm,Images/R-MLO/42.dcm,0,0,0,0,49
+43,Images/L-CC/43.dcm,Images/R-CC/43.dcm,Images/L-MLO/43.dcm,Images/R-MLO/43.dcm,0,0,0,0,
+44,Images/L-CC/44.dcm,Images/R-CC/44.dcm,Images/L-MLO/44.dcm,Images/R-MLO/44.dcm,0,0,0,0,41
+45,Images/L-CC/45.dcm,Images/R-CC/45.dcm,Images/L-MLO/45.dcm,Images/R-MLO/45.dcm,0,0,0,0,45
+46,Images/L-CC/46.dcm,Images/R-CC/46.dcm,Images/L-MLO/46.dcm,Images/R-MLO/46.dcm,0,0,0,0,47
+47,Images/L-CC/47.dcm,Images/R-CC/47.dcm,Images/L-MLO/47.dcm,Images/R-MLO/47.dcm,0,0,0,0,47
+48,Images/L-CC/48.dcm,Images/R-CC/48.dcm,Images/L-MLO/48.dcm,Images/R-MLO/48.dcm,0,0,0,0,
+49,Images/L-CC/49.dcm,Images/R-CC/49.dcm,Images/L-MLO/49.dcm,Images/R-MLO/49.dcm,0,0,0,0,30
+50,Images/L-CC/50.dcm,Images/R-CC/50.dcm,Images/L-MLO/50.dcm,Images/R-MLO/50.dcm,0,0,0,0,43
+51,Images/L-CC/51.dcm,Images/R-CC/51.dcm,Images/L-MLO/51.dcm,Images/R-MLO/51.dcm,0,0,0,0,41
+52,Images/L-CC/52.dcm,Images/R-CC/52.dcm,Images/L-MLO/52.dcm,Images/R-MLO/52.dcm,0,0,0,0,49
+53,Images/L-CC/53.dcm,Images/R-CC/53.dcm,Images/L-MLO/53.dcm,Images/R-MLO/53.dcm,0,0,0,0,40
+54,Images/L-CC/54.dcm,Images/R-CC/54.dcm,Images/L-MLO/54.dcm,Images/R-MLO/54.dcm,0,0,0,0,
+55,Images/L-CC/55.dcm,Images/R-CC/55.dcm,Images/L-MLO/55.dcm,Images/R-MLO/55.dcm,0,0,0,0,40
+56,Images/L-CC/56.dcm,Images/R-CC/56.dcm,Images/L-MLO/56.dcm,Images/R-MLO/56.dcm,0,0,0,0,51
+57,Images/L-CC/57.dcm,Images/R-CC/57.dcm,Images/L-MLO/57.dcm,Images/R-MLO/57.dcm,0,0,0,0,31
+58,Images/L-CC/58.dcm,Images/R-CC/58.dcm,Images/L-MLO/58.dcm,Images/R-MLO/58.dcm,0,0,0,0,31
+59,Images/L-CC/59.dcm,Images/R-CC/59.dcm,Images/L-MLO/59.dcm,Images/R-MLO/59.dcm,0,0,0,0,41
+60,Images/L-CC/60.dcm,Images/R-CC/60.dcm,Images/L-MLO/60.dcm,Images/R-MLO/60.dcm,0,0,0,0,56
+61,Images/L-CC/61.dcm,Images/R-CC/61.dcm,Images/L-MLO/61.dcm,Images/R-MLO/61.dcm,0,0,0,0,41
+62,Images/L-CC/62.dcm,Images/R-CC/62.dcm,Images/L-MLO/62.dcm,Images/R-MLO/62.dcm,0,0,0,0,55
+63,Images/L-CC/63.dcm,Images/R-CC/63.dcm,Images/L-MLO/63.dcm,Images/R-MLO/63.dcm,0,0,0,0,43
+64,Images/L-CC/64.dcm,Images/R-CC/64.dcm,Images/L-MLO/64.dcm,Images/R-MLO/64.dcm,0,0,0,0,28
+65,Images/L-CC/65.dcm,Images/R-CC/65.dcm,Images/L-MLO/65.dcm,Images/R-MLO/65.dcm,0,0,0,0,58
+66,Images/L-CC/66.dcm,Images/R-CC/66.dcm,Images/L-MLO/66.dcm,Images/R-MLO/66.dcm,0,0,0,0,45
+67,Images/L-CC/67.dcm,Images/R-CC/67.dcm,Images/L-MLO/67.dcm,Images/R-MLO/67.dcm,0,0,0,0,25
+68,Images/L-CC/68.dcm,Images/R-CC/68.dcm,Images/L-MLO/68.dcm,Images/R-MLO/68.dcm,0,0,0,0,36
+69,Images/L-CC/69.dcm,Images/R-CC/69.dcm,Images/L-MLO/69.dcm,Images/R-MLO/69.dcm,0,0,0,0,51
+70,Images/L-CC/70.dcm,Images/R-CC/70.dcm,Images/L-MLO/70.dcm,Images/R-MLO/70.dcm,0,0,0,0,53
+71,Images/L-CC/71.dcm,Images/R-CC/71.dcm,Images/L-MLO/71.dcm,Images/R-MLO/71.dcm,0,0,0,0,50
+72,Images/L-CC/72.dcm,Images/R-CC/72.dcm,Images/L-MLO/72.dcm,Images/R-MLO/72.dcm,0,0,0,0,51
+73,Images/L-CC/73.dcm,Images/R-CC/73.dcm,Images/L-MLO/73.dcm,Images/R-MLO/73.dcm,0,0,0,0,
+74,Images/L-CC/74.dcm,Images/R-CC/74.dcm,Images/L-MLO/74.dcm,Images/R-MLO/74.dcm,0,0,0,0,18
+75,Images/L-CC/75.dcm,Images/R-CC/75.dcm,Images/L-MLO/75.dcm,Images/R-MLO/75.dcm,0,0,0,0,
+76,Images/L-CC/76.dcm,Images/R-CC/76.dcm,Images/L-MLO/76.dcm,Images/R-MLO/76.dcm,0,0,0,0,33
+77,Images/L-CC/77.dcm,Images/R-CC/77.dcm,Images/L-MLO/77.dcm,Images/R-MLO/77.dcm,0,0,0,0,22
+78,Images/L-CC/78.dcm,Images/R-CC/78.dcm,Images/L-MLO/78.dcm,Images/R-MLO/78.dcm,0,0,0,0,61
+79,Images/L-CC/79.dcm,Images/R-CC/79.dcm,Images/L-MLO/79.dcm,Images/R-MLO/79.dcm,0,0,0,0,30
+80,Images/L-CC/80.dcm,Images/R-CC/80.dcm,Images/L-MLO/80.dcm,Images/R-MLO/80.dcm,0,0,0,0,42
+81,Images/L-CC/81.dcm,Images/R-CC/81.dcm,Images/L-MLO/81.dcm,Images/R-MLO/81.dcm,0,0,0,0,40
+82,Images/L-CC/82.dcm,Images/R-CC/82.dcm,Images/L-MLO/82.dcm,Images/R-MLO/82.dcm,0,0,0,0,39
+83,Images/L-CC/83.dcm,Images/R-CC/83.dcm,Images/L-MLO/83.dcm,Images/R-MLO/83.dcm,0,0,0,0,32
+84,Images/L-CC/84.dcm,Images/R-CC/84.dcm,Images/L-MLO/84.dcm,Images/R-MLO/84.dcm,0,0,0,0,39
+85,Images/L-CC/85.dcm,Images/R-CC/85.dcm,Images/L-MLO/85.dcm,Images/R-MLO/85.dcm,0,0,0,0,42
+86,Images/L-CC/86.dcm,Images/R-CC/86.dcm,Images/L-MLO/86.dcm,Images/R-MLO/86.dcm,0,0,0,0,45
+87,Images/L-CC/87.dcm,Images/R-CC/87.dcm,Images/L-MLO/87.dcm,Images/R-MLO/87.dcm,0,0,0,0,
+88,Images/L-CC/88.dcm,Images/R-CC/88.dcm,Images/L-MLO/88.dcm,Images/R-MLO/88.dcm,0,0,0,0,38
+89,Images/L-CC/89.dcm,Images/R-CC/89.dcm,Images/L-MLO/89.dcm,Images/R-MLO/89.dcm,0,0,0,0,43
+90,Images/L-CC/90.dcm,Images/R-CC/90.dcm,Images/L-MLO/90.dcm,Images/R-MLO/90.dcm,0,0,0,0,58
+91,Images/L-CC/91.dcm,Images/R-CC/91.dcm,Images/L-MLO/91.dcm,Images/R-MLO/91.dcm,0,0,0,0,63
+92,Images/L-CC/92.dcm,Images/R-CC/92.dcm,Images/L-MLO/92.dcm,Images/R-MLO/92.dcm,0,0,0,0,48
+93,Images/L-CC/93.dcm,Images/R-CC/93.dcm,Images/L-MLO/93.dcm,Images/R-MLO/93.dcm,0,0,0,0,43
+94,Images/L-CC/94.dcm,Images/R-CC/94.dcm,Images/L-MLO/94.dcm,Images/R-MLO/94.dcm,0,0,0,0,49
+95,Images/L-CC/95.dcm,Images/R-CC/95.dcm,Images/L-MLO/95.dcm,Images/R-MLO/95.dcm,0,0,0,0,
+96,Images/L-CC/96.dcm,Images/R-CC/96.dcm,Images/L-MLO/96.dcm,Images/R-MLO/96.dcm,0,0,0,0,31
+97,Images/L-CC/97.dcm,Images/R-CC/97.dcm,Images/L-MLO/97.dcm,Images/R-MLO/97.dcm,0,0,0,0,
+98,Images/L-CC/98.dcm,Images/R-CC/98.dcm,Images/L-MLO/98.dcm,Images/R-MLO/98.dcm,0,0,0,0,38
+99,Images/L-CC/99.dcm,Images/R-CC/99.dcm,Images/L-MLO/99.dcm,Images/R-MLO/99.dcm,0,0,0,0,
+100,Images/L-CC/100.dcm,Images/R-CC/100.dcm,Images/L-MLO/100.dcm,Images/R-MLO/100.dcm,0,0,0,0,23
