@@ -6,52 +6,9 @@ Development is limited to 100 VinDr-Mammo examinations (400 mammograms) because 
 
 ## Architecture (planned)
 
-```mermaid
-flowchart TD
-    subgraph P3["3. Computer_Vision_Model_Preparation/"]
-        A3["cv_input.csv — ID + 8 image paths"] --> G3["image_processing.py — one image at a time"]
-        G3 --> B3["train_computer_vision.py — image to description"]
-        D3["cv_output.csv — ID + 8 descriptions"] --> B3
-        B3 --> C3["computer_vision_model.pth"]
-    end
-    subgraph P1["1. Model_Preparation/"]
-        S["Model_Preparation.sh"] --> A["Datasets/ — Input.csv + Output.csv"]
-        A --> B["Create processed_image_dataset/ structure"]
-        B --> C["For each available image: image_processing.py"]
-        C --> D["Save processed image and update CSV paths"]
-        D --> E{"More images?"}
-        E -->|Yes| C
-        E -->|No| F["processed_image_dataset/"]
-        F --> G["computer_vision.py"]
-        G --> H["processed_input.csv"]
-        G --> I["processed_output.csv"]
-        H --> J["machine_learning.py"]
-        I --> J
-        J --> K["Trained ML Model"]
-        S -.-> G
-        S -.-> J
-    end
-    subgraph P2["2. Model_Usage/"]
-        U["User-friendly application — Input.csv fields"] --> UP["image_processing.py"]
-        UP --> UC["computer_vision.py — image descriptions"]
-        UC --> UM["ML model prediction"]
-        UM --> UT["Text results — including heatmap descriptions before reconstruction"]
-        UT --> UR["Heatmap Reconstruction"]
-        UR --> UO["Display all Output.csv fields"]
-        UT --> CP["Prior exam results if available"]
-        CP --> UO
-        CP --> LLM["LLM — textual analysis"]
-        UT --> LLM
-        U --> MH["Optional medical history — text"]
-        U --> BR["Optional biopsy results — text"]
-        MH --> LLM
-        BR --> LLM
-        LLM --> UA["Display integrated analysis to user"]
-    end
-    C3 --> G
-    C3 --> UC
-    K --> UM
-```
+![Computer vision training, ML model preparation and final application workflow](docs/architecture.drawio.png)
+
+[Editable diagram source (JSON)](docs/architecture.json)
 
 ## 1. Model_Preparation/
 

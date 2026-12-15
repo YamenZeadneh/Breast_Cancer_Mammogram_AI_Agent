@@ -1,0 +1,337 @@
+{
+  "version": "32.8.8",
+  "pages": [
+    {
+      "id": "L_ytoXyBOaoOxnK5qaDQ",
+      "name": "Page-1",
+      "cells": [
+        {
+          "id": "1",
+          "type": "layer"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-120",
+          "type": "node",
+          "parent": "1"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-98",
+          "type": "node",
+          "parent": "1"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-88",
+          "type": "edge",
+          "parent": "1",
+          "source": "d7Tnq01BdWD7adrW8SHD-87"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-87",
+          "type": "node",
+          "parent": "1"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-85",
+          "type": "node",
+          "parent": "1"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-65",
+          "type": "edge",
+          "parent": "1",
+          "source": "d7Tnq01BdWD7adrW8SHD-5",
+          "target": "d7Tnq01BdWD7adrW8SHD-9"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-5",
+          "type": "node",
+          "parent": "1"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-6",
+          "type": "node",
+          "parent": "1",
+          "label": "cv_input.csv"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-18",
+          "type": "edge",
+          "parent": "1",
+          "source": "d7Tnq01BdWD7adrW8SHD-7",
+          "target": "d7Tnq01BdWD7adrW8SHD-15"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-7",
+          "type": "node",
+          "parent": "1"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-8",
+          "type": "node",
+          "parent": "1",
+          "label": "cv_input.csv"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-19",
+          "type": "edge",
+          "parent": "1",
+          "source": "d7Tnq01BdWD7adrW8SHD-9"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-9",
+          "type": "node",
+          "parent": "1"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-22",
+          "type": "edge",
+          "parent": "1",
+          "source": "d7Tnq01BdWD7adrW8SHD-15",
+          "target": "d7Tnq01BdWD7adrW8SHD-20"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-15",
+          "type": "node",
+          "parent": "1"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-10",
+          "type": "node",
+          "parent": "1",
+          "label": "train_computer_vision.py"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-86",
+          "type": "edge",
+          "parent": "1",
+          "source": "d7Tnq01BdWD7adrW8SHD-20"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-103",
+          "type": "edge",
+          "parent": "1",
+          "source": "d7Tnq01BdWD7adrW8SHD-20",
+          "target": "d7Tnq01BdWD7adrW8SHD-104"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-20",
+          "type": "node",
+          "parent": "1"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-21",
+          "type": "node",
+          "parent": "1",
+          "label": "computer_vision_model.pth"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-83",
+          "type": "edge",
+          "parent": "1",
+          "source": "d7Tnq01BdWD7adrW8SHD-66"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-66",
+          "type": "node",
+          "parent": "1"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-82",
+          "type": "edge",
+          "parent": "1",
+          "source": "d7Tnq01BdWD7adrW8SHD-69"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-69",
+          "type": "node",
+          "parent": "1"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-70",
+          "type": "node",
+          "parent": "1",
+          "label": "image_processing.py"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-73",
+          "type": "node",
+          "parent": "1",
+          "label": "image_processing.py"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-75",
+          "type": "node",
+          "parent": "1",
+          "label": "output.csv"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-77",
+          "type": "edge",
+          "parent": "1",
+          "source": "d7Tnq01BdWD7adrW8SHD-74",
+          "target": "d7Tnq01BdWD7adrW8SHD-69"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-74",
+          "type": "node",
+          "parent": "1"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-67",
+          "type": "node",
+          "parent": "1",
+          "label": "input.csv"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-79",
+          "type": "node",
+          "parent": "1",
+          "label": "computer_vision.py"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-89",
+          "type": "node",
+          "parent": "1"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-92",
+          "type": "edge",
+          "parent": "1",
+          "source": "d7Tnq01BdWD7adrW8SHD-90",
+          "target": "d7Tnq01BdWD7adrW8SHD-91"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-90",
+          "type": "node",
+          "parent": "1",
+          "label": "processed Dataset"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-94",
+          "type": "edge",
+          "parent": "1",
+          "source": "d7Tnq01BdWD7adrW8SHD-91"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-91",
+          "type": "node",
+          "parent": "1"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-93",
+          "type": "node",
+          "parent": "1",
+          "label": "train_ML.py"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-116",
+          "type": "edge",
+          "parent": "1",
+          "source": "d7Tnq01BdWD7adrW8SHD-95",
+          "target": "d7Tnq01BdWD7adrW8SHD-109"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-95",
+          "type": "node",
+          "parent": "1"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-96",
+          "type": "node",
+          "parent": "1",
+          "label": "ML.pth"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-102",
+          "type": "edge",
+          "parent": "1",
+          "source": "d7Tnq01BdWD7adrW8SHD-99",
+          "target": "d7Tnq01BdWD7adrW8SHD-100"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-99",
+          "type": "node",
+          "parent": "1",
+          "label": "User input"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-107",
+          "type": "edge",
+          "parent": "1",
+          "source": "d7Tnq01BdWD7adrW8SHD-100",
+          "target": "d7Tnq01BdWD7adrW8SHD-104"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-100",
+          "type": "node",
+          "parent": "1",
+          "label": "image_processing.py"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-113",
+          "type": "edge",
+          "parent": "1",
+          "source": "d7Tnq01BdWD7adrW8SHD-104",
+          "target": "d7Tnq01BdWD7adrW8SHD-112"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-104",
+          "type": "node",
+          "parent": "1",
+          "label": "computer_vision.py"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-117",
+          "type": "edge",
+          "parent": "1",
+          "source": "d7Tnq01BdWD7adrW8SHD-109"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-109",
+          "type": "node",
+          "parent": "1",
+          "label": "ML.py"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-114",
+          "type": "edge",
+          "parent": "1",
+          "source": "d7Tnq01BdWD7adrW8SHD-112",
+          "target": "d7Tnq01BdWD7adrW8SHD-109"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-112",
+          "type": "node",
+          "parent": "1",
+          "label": "processed input"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-119",
+          "type": "node",
+          "parent": "1",
+          "label": "LLM"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-121",
+          "type": "node",
+          "parent": "1",
+          "label": "Computer_Vision_Model_Preparation.sh",
+          "html": "<span class=\"nodeLabel\">Computer_Vision_Model_Preparation.sh</span>"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-122",
+          "type": "node",
+          "parent": "1",
+          "label": "Model_Preparation.sh",
+          "html": "<span class=\"nodeLabel\">Model_Preparation.sh</span>"
+        },
+        {
+          "id": "d7Tnq01BdWD7adrW8SHD-123",
+          "type": "node",
+          "parent": "1",
+          "label": "Final_App"
+        }
+      ]
+    }
+  ]
+}
