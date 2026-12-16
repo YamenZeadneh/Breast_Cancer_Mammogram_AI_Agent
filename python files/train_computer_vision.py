@@ -295,7 +295,7 @@ def build_model(num_classes, pretrained=False):
     return VisionModel()
 
 
-def fit(train, test, args, destination=MODEL):
+def fit(train, test, args, destination=MODEL, *, validation=None):
     import torch
     from torch.nn import functional as F
     from torch.utils.data import DataLoader
@@ -305,7 +305,8 @@ def fit(train, test, args, destination=MODEL):
     console.rule("[bold cyan]EfficientNet-B0 | Single view")
     console.print("Device", torch.cuda.get_device_name(0) if cuda else "CPU")
     development = train
-    train, validation = validation_split(development, args.seed)
+    if validation is None:
+        train, validation = validation_split(development, args.seed)
     classes = sorted({c for _, d in development for f in d["annotated_findings"]
                       for c in f["categories"]})
     if not classes:
@@ -442,7 +443,7 @@ def fit(train, test, args, destination=MODEL):
                    image_size=args.size, augmentation="gain and gamma, training only")
     train = development
     weights = density_weights.cpu().numpy()
-    metrics.update(split="Last ceil(5% of groups) by ID. All views stay together.",
+    metrics.update(split="Grouped by exam. See train_files, validation_files and test_files.",
                    train_images=len(train), density_weights=weights.tolist(),
                    matrix_axes="Rows actual, columns predicted. Findings: absent, present.",
                    threshold=0.5, absent_means="No annotation recorded",
