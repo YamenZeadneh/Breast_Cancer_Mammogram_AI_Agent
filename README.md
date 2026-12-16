@@ -66,13 +66,24 @@ The six-score classifier missed 174 of 244 malignant images. Always predicting n
 
 Install matching PyTorch and TorchVision builds and the dependencies in requirements.txt. Run from the project root. Use the Python interpreter that has those dependencies installed.
 
-### Try the saved model without retraining
+### Quick start with processed images
 
-Pass processed grayscale PNGs from **one breast of one patient**. This example uses the paired right CC and MLO images in the repository. The command needs no CSV labels, original DICOMs or masks. It prints a research score and a class where 1 denotes a malignant prediction. Add --cpu to disable CUDA.
+| Goal | Command | Writes model weights |
+| --- | --- | --- |
+| Score image 12 and its matching views | `bash Model_Preparation.sh --predict 12` | No |
+| Evaluate the saved ensemble | `bash Model_Preparation.sh --evaluate` | No |
+| Check processed files before training | `bash Model_Preparation.sh --processed --check` | No |
+| Retrain from existing PNGs | `bash Model_Preparation.sh --processed` | Yes |
+
+The terminal shows the selected device, inputs, decision score and threshold. Evaluation shows validation and test metrics with the test confusion matrix. The first evaluation builds a local feature cache. Training prints one summary per fold. Add `--cpu` to run without CUDA.
+
+ID mode looks up the patient and side in `processed Dataset/cv_input.csv`. ID 12 selects the right CC and MLO views numbered 12 and 13. To supply your own processed grayscale PNGs from **one breast of one patient**, pass paths directly. This mode needs neither labels nor DICOMs.
 
 ```bash
-python "python files/predict_breast.py" "processed Dataset/Images/R-CC/12.png" "processed Dataset/Images/R-MLO/13.png"
+bash Model_Preparation.sh --predict "processed Dataset/Images/R-CC/12.png" "processed Dataset/Images/R-MLO/13.png"
 ```
+
+The model predicts malignant when its score meets or exceeds the saved threshold. The score is uncalibrated and should never be read as a percentage risk.
 
 ### Reproduce the evaluation
 

@@ -253,8 +253,6 @@ def fit(train, test, args, destination=MODEL, *, validation=None, fold_only=Fals
 
     cuda = not args.cpu and torch.cuda.is_available()
     device = torch.device("cuda" if cuda else "cpu")
-    console.rule("[bold cyan]EfficientNet-B0 | Single view")
-    console.print("Device", torch.cuda.get_device_name(0) if cuda else "CPU")
     development = train
     if validation is None:
         train, validation = validation_split(development, args.seed)
@@ -262,9 +260,9 @@ def fit(train, test, args, destination=MODEL, *, validation=None, fold_only=Fals
                       for c in f["categories"]})
     if not classes:
         raise ValueError("No annotated findings in training subset. Check annotations.")
-    console.print(f"Images: {len(development)} development "
-                  f"({len(train)} train + {len(validation)} validation) | {len(test)} test")
-    console.print(f"Limit {args.epochs} epochs  |  Patience {args.patience}  |  Max input {args.size} x {args.size} px")
+    if not fold_only:
+        console.print(f"[bold cyan]EfficientNet-B0[/]   {len(train):,} train   {len(validation):,} validation   {len(test):,} test", highlight=False)
+        console.print(f"Up to {args.epochs} epochs   |   Patience {args.patience}   |   {args.size} px",highlight=False)
 
     def initialize(rows):
         torch.manual_seed(args.seed)
@@ -360,7 +358,7 @@ def fit(train, test, args, destination=MODEL, *, validation=None, fold_only=Fals
         for epoch in range(1,args.epochs+1):
             size = resolution(epoch)
             batches = loader(train,True,size,sampler)
-            run(batches,True,size,f"OOF train {epoch}/{args.epochs}")
+            run(batches,True,size,f"{getattr(args,'fold_label','OOF')}  Epoch {epoch}/{args.epochs}")
         return model.eval(), classes
     val_batches = loader(validation, False, args.size)
     for epoch in range(1, args.epochs + 1):

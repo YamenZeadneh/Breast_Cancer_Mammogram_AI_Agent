@@ -20,6 +20,7 @@ OUT = cv.MODEL.parent
 sys.path.insert(0, str(DATA / "Sources"))
 import cbis_pipeline as cbis
 import train_ML
+import terminal_ui as ui
 
 
 def compact(obj):
@@ -154,22 +155,25 @@ def cross_fit(studies, args, categories):
     config.epochs = args.oof_epochs
     training = {i:e for i,e in studies.items() if e["split"]=="training"}
     results = {}
+    cv.console.print(f"[bold cyan]Out-of-fold features[/]   5 folds   |   {config.epochs} epochs each   |   {args.size} px",highlight=False)
     for fold in map(str,range(5)):
+        started=monotonic()
         fit,held = [],[]
         for i,e in training.items():
             if e["fold"]==fold:
                 held.append(i)
             else:
                 fit.extend((image_path(i,v),dict(e["views"][v]["desc"],_group=e["study"])) for v in e["views"])
-        cv.console.rule(f"Fold {int(fold)+1}/5   {len(fit)} training images   {len(held)} unseen")
+        config.fold_label=f"Fold {int(fold)+1}/5"
         model,names = cv.fit(fit,[],config,validation=[],fold_only=True)
-        for i in cv.track(held,"OOF predictions"):
+        for i in cv.track(held,config.fold_label+"  Predicting"):
             views=list(training[i]["views"])
             scores = describe(model,names,[image_path(i,v) for v in views],args.size,views)
             for view in scores.values():
                 view["finding_scores"] = {k:view["finding_scores"].get(k,0.0) for k in categories}
             results[i] = scores
         del model
+        cv.console.print(f"[green]Done[/]  {config.fold_label}   {len(fit):,} train   {len(held):,} held out   [cyan]{elapsed(started)}[/]",highlight=False)
     if results.keys()!=training.keys():
         raise ValueError("Incomplete OOF predictions")
     return results
@@ -288,16 +292,24 @@ def main(argv=None):
                         ("patience",4),("seed",42),("ml-epochs",150),("oof-epochs",5)):
         p.add_argument("--"+key,type=int,default=default)
     p.add_argument("--check-tables",action="store_true",help="Check CBIS tables and verified file paths during download")
+    actions=p.add_mutually_exclusive_group()
+    actions.add_argument("--predict",nargs="+",metavar="ID_OR_PNG",help="Use a saved model on one image ID with its paired views, or explicit processed PNGs")
+    actions.add_argument("--evaluate",action="store_true",help="Evaluate saved weights on processed images without training")
+    actions.add_argument("--processed",action="store_true",help="Retrain starting at CV with verified processed PNGs")
     args = p.parse_args(argv)
+    if args.processed:
+        if args.only or args.start or args.delete_originals:
+            p.error("--processed starts at CV and cannot be combined with --only, --from or --delete-originals")
+        args.start="cv"
+    if (args.predict or args.evaluate) and (args.only or args.start or args.until or args.check or args.check_tables
+            or args.delete_originals or any(getattr(args,"skip_"+k) for k in STAGES)):
+        p.error("Saved-model commands cannot be combined with training or check flags")
     if args.size<32 or args.size%32 or min(args.oof_epochs,args.epochs,args.batch_size,args.patience,args.ml_epochs)<1 or args.workers<0:
         p.error("Invalid training settings")
     selected = select_stages(p,args)
     started = monotonic()
-    mode = "CHECK" if args.check or args.check_tables else "RUN"
-    cv.console.rule(f"[bold cyan]MAMMOGRAPHY   /   MODEL PREPARATION   /   {mode}")
-    cv.console.print("[bold]Dataset[/]  " + args.cohort.upper() + "    [dim]|[/]    " +
-                     " [cyan]>[/] ".join({"processing":"Images","cv":"CV training","export":"Features","ml":"ML training"}[s] for s in selected))
-    cv.console.print()
+    mode = "CHECK" if args.check or args.check_tables else "TRAIN"
+    device = "CPU" if args.cpu or not torch.cuda.is_available() else torch.cuda.get_device_name(0)
     # Keep temporary training files alongside the output on the project drive.
     import tempfile
     tempfile.tempdir = str(OUT)
@@ -305,6 +317,19 @@ def main(argv=None):
         os.environ[name] = str(OUT)
     if args.cpu:
         os.environ["MAMMO_DEVICE"]="cpu"
+    if args.predict:
+        import predict_breast
+        predict_breast.run(args.predict,args.cpu)
+        return
+    if args.evaluate:
+        import breast_ensemble as be
+        ui.header("EVALUATE",device,"Saved model  /  processed PNGs")
+        state=torch.load(be.PATH,map_location="cpu",weights_only=True)
+        be.mf.extract(required=[m["source"] for m in state["models"]],cpu=args.cpu)
+        be.evaluate()
+        return
+    labels={"processing":"Images","cv":"CV","export":"Features","ml":"ML"}
+    ui.header(mode,device,"Tables" if args.check_tables else " > ".join(labels[k] for k in selected))
     if args.check_tables:
         cbis.load(True)
         return

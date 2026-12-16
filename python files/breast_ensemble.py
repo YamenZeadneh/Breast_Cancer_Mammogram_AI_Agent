@@ -1,5 +1,6 @@
 """Multiview image-only ensemble. All fitted transformations use training patients."""
 import argparse
+import terminal_ui as ui
 import numpy as np
 import torch
 from torch.nn.functional import normalize
@@ -48,6 +49,7 @@ def fit(rows,sources):
     val=targets(rows,"validation")
     scores=[]
     states=[]
+    summary=ui.table("Representation selection","Encoder input","Pooling","OOF AUC","Val AUC")
     for source in sources:
         x,h=load_features(source,rows,key)
         for kind in ("standard","normalized"):
@@ -60,7 +62,8 @@ def fit(rows,sources):
             state.update(source=source,weights=h)
             scores.append(np.r_[held,pred[valid]])
             states.append(state)
-            print(source,kind,"OOF",round(auc(truth,held),4),"val",round(auc(val,pred[valid]),4),flush=True)
+            summary.add_row(source,kind,f"{auc(truth,held):.3f}",f"{auc(val,pred[valid]):.3f}")
+    ui.console.print(summary)
     labels=np.r_[truth,val]
     scores=np.array(scores)
     # Equal weighting across flips. Decide on the representation with development data.
@@ -76,7 +79,7 @@ def fit(rows,sources):
     t=float(max(cuts,key=lambda cut:utility(labels,s,cut)))
     va=report(val,s[len(truth):],t)
     oof=report(truth,s[:len(truth)],t)
-    print(choice,t,"OOF",oof,"validation",va,flush=True)
+    ui.console.print(f"[cyan]Selected[/]  {choice}   |   {len(selected)} models   |   threshold {t:.5f}",highlight=False)
     return dict(architecture="multiview_ridge_v2",models=[states[i] for i in selected],
                 validation=va,oof=oof,threshold=t,source_key=key,research_only=True)
 
@@ -110,6 +113,7 @@ def evaluate():
     if state["source_key"]!=mf.fingerprint(rows):
         raise ValueError("Snapshot changed")
     scores=predict(rows,state)
+    results={}
     for split in ("validation","test"):
         mask=np.array([r["split"]==split for r in rows])
         metrics=report(targets(rows,split),scores[mask],state["threshold"])
@@ -117,7 +121,8 @@ def evaluate():
             if metrics["cm"]!=state["validation"]["cm"] or abs(metrics["auc"]-state["validation"]["auc"])>0.001:
                 raise ValueError(f"Validation mismatch. Expected {state['validation']}, got {metrics}")
             print("Small ranking difference from saved validation scores. Check device precision.")
-        print(split,metrics)
+        results[split.title()]=metrics
+    ui.metrics(results)
 
 
 if __name__=="__main__":

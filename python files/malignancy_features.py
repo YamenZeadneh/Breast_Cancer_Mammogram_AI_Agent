@@ -67,7 +67,7 @@ def extract(extra=False, required=None, cpu=False):
     records=rows()
     key=fingerprint(records)
     # Check actual pixels before reusing cached features, including standalone evaluation.
-    for r in records:
+    for r in cv.track(records,"Checking PNGs"):
         p=path(r)
         if hashlib.sha256(p.read_bytes()).hexdigest()!=json.loads(p.with_suffix(".json").read_text())["png"]:
             raise ValueError(f"PNG mismatch {p}")
@@ -92,26 +92,24 @@ def extract(extra=False, required=None, cpu=False):
         if source=="cbis":
             net.load_state_dict(torch.load(cv.MODEL,map_location="cpu",weights_only=True)["state_dict"])
         net.eval().to(device)
-        print(source,size,device,flush=True)
+        cv.console.print(f"[cyan]Extracting[/]  {source}  /  {size} px",highlight=False)
         outputs=[]
         batch=6
         def read(r):
             p=path(r)
             return cv.read_png(p,1024)[0]
         with ThreadPoolExecutor(3) as pool:
-            for start in range(0,len(records),batch):
+            for start in cv.track(range(0,len(records),batch),"Feature batches"):
                 part=records[start:start+batch]
                 x=torch.from_numpy(np.stack(list(pool.map(read,part)))).to(device,dtype=torch.float32)
                 feat=encode(net,x,[path(r) for r in part],source,size)
                 outputs.append(feat.cpu())
-                if start%300==0:
-                    print(start,len(records),flush=True)
         features=torch.cat(outputs)
         assert features.isfinite().all()
         tmp=dest.with_suffix(".tmp")
         torch.save(dict(key=key,weights=digest,features=features),tmp)
         tmp.replace(dest)
-        print(dest.name,features.shape,flush=True)
+        cv.console.print(f"[green]Saved[/]  {features.shape[0]:,} images  /  {features.shape[1]:,} features",highlight=False)
 
 
 if __name__=="__main__":

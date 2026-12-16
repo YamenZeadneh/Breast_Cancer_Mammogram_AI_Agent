@@ -6,6 +6,7 @@ import torch
 import numpy as np
 import breast_ensemble as be
 import malignancy_features as mf
+import terminal_ui as ui
 
 
 @torch.inference_mode()
@@ -32,11 +33,41 @@ def score(paths,cpu=False):
     return float(np.mean(scores)),state["threshold"]
 
 
+def resolve_inputs(inputs):
+    if len(inputs)==1 and inputs[0].isdecimal():
+        index=mf.cv.table(mf.OUT/"cv_input.csv")
+        row=index.get(str(int(inputs[0])))
+        if row is None:
+            raise ValueError("Unknown image ID. Choose an ID from processed Dataset/cv_input.csv.")
+        paths=[]
+        for r in index.values():
+            if r["patient_id"]==row["patient_id"] and r["view"][0]==row["view"][0]:
+                if r["view"] not in mf.cv.VIEWS or not r["ID"].isdecimal() or r["split"]!=row["split"]:
+                    raise ValueError("Inconsistent view metadata")
+                paths.append(mf.path(r))
+    else:
+        paths=[Path(arg) for arg in inputs]
+    for path in paths:
+        if path.suffix.lower()!=".png" or not path.is_file():
+            raise ValueError(f"Expected a processed PNG file: {path}")
+    return paths
+
+
+def run(inputs,cpu=False):
+    paths=resolve_inputs(inputs)
+    device="CPU" if cpu or not torch.cuda.is_available() else torch.cuda.get_device_name(0)
+    ui.header("PREDICT",device,f"{len(paths)} processed PNG(s)")
+    with mf.cv.console.status("Reading images and scoring views...",spinner="dots"):
+        value,cut=score(paths,cpu)
+    ui.prediction(paths,value,cut)
+
+
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("png",nargs="+",type=Path)
+    p.add_argument("inputs",nargs="+",metavar="ID_OR_PNG")
     p.add_argument("--cpu",action="store_true")
     args=p.parse_args()
-    value,cut=score(args.png,args.cpu)
-    print(f"Research score {value:.5f} | threshold {cut:.5f} | class {int(value>=cut)}")
-    print("This score is uncalibrated. Research use only.")
+    try:
+        run(args.inputs,args.cpu)
+    except (OSError,ValueError) as exc:
+        p.error(str(exc))

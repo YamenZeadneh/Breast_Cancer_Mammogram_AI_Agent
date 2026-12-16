@@ -49,7 +49,7 @@ def fit(inputs,targets,dest,epochs):
                     research_only=True),tmp)
     torch.load(tmp,map_location="cpu",weights_only=True)
     tmp.replace(dest)
-    cv.console.print("CBIS image-level test confusion matrix (actual rows, predicted columns)",cm.tolist())
+    cv.console.print(f"[cyan]Baseline[/]  Test accuracy {cm.diag().sum().item()/cm.sum().item():.1%}   |   Epoch {chosen}",highlight=False)
 
 
 if __name__=="__main__":
