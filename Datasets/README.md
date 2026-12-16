@@ -7,8 +7,7 @@ Run Datasets\Expanded.cmd to monitor the download or append resume to restart it
 Closing the monitor leaves the worker running. The worker reserves 10 GiB of free space.
 
 Each ID identifies one image. All views of a patient share one partition and, for
-training, one of five folds. ML features for training come from out-of-fold CV
-predictions. Validation and test use the fitted development model.
+training, one of five folds. The baseline uses out-of-fold CV predictions for ML training. The primary ensemble pools frozen ImageNet features for views of the same breast. Feature normalization uses training patients only.
 
 - Input.csv tracks all planned images with ready, image_only, pending or review status.
 - Output.csv lists the corresponding pathology, assessment, categories and density.

@@ -176,7 +176,7 @@ def cross_fit(studies, args, categories):
 
 
 STAGES = ("processing","cv","export","ml")
-DEPENDENCIES = {"processing":(), "cv":("processing",), "export":("processing","cv"), "ml":("export",)}
+DEPENDENCIES = {"processing":(), "cv":("processing",), "export":("processing","cv"), "ml":("processing","export")}
 
 
 def digest(path):
@@ -215,7 +215,7 @@ def pipeline(studies,args,selected):
         "processing":[image_path(i,v) for i,e in studies.items() for v in e["views"]],
         "cv":[cv.MODEL],
         "export":[OUT/"processed_input.csv",OUT/"processed_output.csv"],
-        "ml":[OUT/"ML.pth"],
+        "ml":[OUT/"ML.pth",OUT/"breast_ensemble.pth"],
     }
     def receipt(stage):
         return OUT/f".{stage}.json"
@@ -260,6 +260,9 @@ def pipeline(studies,args,selected):
             torch.set_num_threads(1)
             train_ML.fit(cv.table(files["export"][0]),cv.table(files["export"][1]),
                          files["ml"][0],epochs=args.ml_epochs)
+            import breast_ensemble
+            breast_ensemble.train(args.cpu)
+            breast_ensemble.evaluate()
         record = dict(data=signature,files=hashes(stage))
         if stage == "export":
             record["model"] = digest(cv.MODEL)

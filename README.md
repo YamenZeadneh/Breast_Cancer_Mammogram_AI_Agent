@@ -6,21 +6,43 @@ This research project classifies breast density, annotated findings and malignan
 
 ```mermaid
 flowchart TD
-    subgraph CV["Computer vision"]
-        A["CBIS-DDSM images + annotations"] --> B("Image processing")
-        B --> C["PNG images + ROI targets"]
-        C --> D("Train EfficientNet-B0")
-    end
-    subgraph ML["Malignancy classification"]
-        D --> E["Out-of-fold scores for training<br/>Final CV scores for validation and test"]
-        E --> F("Train linear classifier")
-        G["Pathology labels"] --> F
-        F --> H["ML.pth"]
-    end
-    style CV fill:#fff2cc,stroke:#d6b656,color:#000
-    style ML fill:#ffe6cc,stroke:#ff9900,color:#000
-    classDef default fill:#edf3ff,stroke:#99bbff,color:#000
+    A["Processed mammograms"] --> B["Frozen EfficientNet-B0"]
+    B --> C["Original and mirrored views<br/>Two image sizes"]
+    C --> D["Pool views of the same breast"]
+    D --> E["Four ridge classifiers"]
+    E --> F["breast_ensemble.pth"]
+    A --> G["CV model + out-of-fold scores"]
+    G --> H["ML.pth · baseline"]
+    style A fill:#fff2cc,stroke:#d6b656,color:#000
+    style F fill:#d9ead3,stroke:#6aa84f,color:#000
+    style H fill:#ffe6cc,stroke:#ff9900,color:#000
 ```
+
+## Malignancy results
+
+The primary checkpoint is [breast_ensemble.pth](processed%20Dataset/breast_ensemble.pth). The model averages scores from four image representations. It uses no ROI annotations or pathology as inputs at inference. It pools all available views from the same patient and side, so a score can depend on more than one view. Metrics below count individual image labels. They do not describe patient-level outcomes.
+
+| Test metric | Six-score baseline | Multiview ensemble |
+| --- | ---: | ---: |
+| Accuracy | 55.6% | **72.5%** |
+| Balanced accuracy | 51.6% | **72.3%** |
+| Sensitivity | 28.7% | 70.9% |
+| Specificity | 74.5% | 73.6% |
+| ROC AUC | 0.529 | 0.785 |
+| F1 | 34.7% | 68.0% |
+| Missed malignant images | 174 | 71 |
+| False positives | 89 | 92 |
+
+The ensemble classified 430 of 593 images correctly, including 173 of 244 malignant images. A 5,000-sample patient bootstrap gave a 95% accuracy interval of 67.5–77.5%. The 593 images include 589 distinct PNGs. Giving each distinct PNG equal total weight yielded 72.5% accuracy. No patient, original checksum or processed image checksum crossed partitions.
+
+The encoder uses frozen ImageNet weights. Each view supplies 3,840 features from the spatial mean, standard deviation and maximum. Training-only standardization precedes same-breast pooling. The four representations use 1024-pixel padded images and 768 × 384 images without padding, each with and without mirroring. Model selection combines five patient-grouped out-of-fold AUCs pooled across training images with validation AUC. The threshold uses held-out training and validation scores. The score is uncalibrated.
+
+| Development evaluation | Accuracy | Balanced accuracy | ROC AUC |
+| --- | ---: | ---: | ---: |
+| Training folds, out of fold | 72.3% | 72.4% | 0.797 |
+| Validation | 71.7% | 72.1% | 0.835 |
+
+The baseline and an intermediate model were evaluated on this test set before the final experiment. The intermediate model reached 67.3% accuracy. The comparison is exploratory and needs independent validation. The score is unsuitable for clinical decisions.
 
 ## Baseline results · 16 December 2026
 
@@ -42,15 +64,34 @@ The six-score classifier missed 174 of 244 malignant images. Always predicting n
 
 ## Run
 
-Install a compatible PyTorch and TorchVision pair and the packages in requirements.txt. Run from the project root in Bash on Windows.
+Install matching PyTorch and TorchVision builds and the dependencies in requirements.txt. Run from the project root. Use the Python interpreter that has those dependencies installed.
+
+### Try the saved model without retraining
+
+Pass processed grayscale PNGs from **one breast of one patient**. This example uses the paired right CC and MLO images in the repository. The command needs no CSV labels, original DICOMs or masks. It prints a research score and a class where 1 denotes a malignant prediction. Add --cpu to disable CUDA.
+
+```bash
+python "python files/predict_breast.py" "processed Dataset/Images/R-CC/12.png" "processed Dataset/Images/R-MLO/13.png"
+```
+
+### Reproduce the evaluation
+
+```bash
+python "python files/breast_ensemble.py" --evaluate
+python "python files/audit_malignancy.py"
+```
+
+The first command rebuilds the local feature cache on demand. The second checks for split overlap, downweights duplicate images and bootstraps patients. Hardware and floating-point precision can cause small score differences.
+
+### Train on Windows
 
 ```bash
 bash Model_Preparation.sh --check-tables
-bash Model_Preparation.sh --only cv --check
-bash Model_Preparation.sh --from cv
+bash Model_Preparation.sh --only ml --check
+bash Model_Preparation.sh --only ml
 ```
 
-The first two commands check the snapshot. The third retrains from processed images and replaces the saved models. Use --only ml to refit from the exported features. The [dataset guide](Datasets/README.md) describes the four tables, masks and original downloads. The repository includes processed PNGs, checksums, assignments, exported scores and weights. Original DICOMs and local caches are excluded.
+The last command refits the baseline and the ensemble, replacing both heads. Use --from cv to retrain the earlier stages too. [Dataset instructions](Datasets/README.md) describe the tables and masks. Original DICOMs and scratch feature caches are excluded. The ImageNet backbone is bundled in .torch/hub/checkpoints. The full pipeline supports --delete-originals for verified conversions. Keep the PNG receipts if you release a DICOM.
 
 ## Data attribution
 
