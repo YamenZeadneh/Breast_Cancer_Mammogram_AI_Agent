@@ -246,3 +246,8 @@ torchinductor_yamin/
 
 /processed Dataset/system-commandline-sentinel-files/
 /processed Dataset/feature_cache/
+
+# Rebuildable research checkpoints and downloaded backbones
+/.torch/hub/checkpoints/convnext_tiny-*.pth
+/.torch/hub/checkpoints/densenet121-*.pth
+/processed Dataset/*_candidate.pth

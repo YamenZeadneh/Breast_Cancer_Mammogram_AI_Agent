@@ -44,6 +44,38 @@ The encoder uses frozen ImageNet weights. Each view supplies 3,840 features from
 
 The baseline and an intermediate model were evaluated on this test set before the final experiment. The intermediate model reached 67.3% accuracy. The comparison is exploratory and needs independent validation. The score is unsuitable for clinical decisions.
 
+## Additional operating points · 17 December 2026
+
+The default remains **balanced**. Two optional profiles share [development_refit.pth](processed%20Dataset/development_refit.pth). They use the original four frozen EfficientNet representations with normalization and ridge heads refitted on all 2,394 development images. The former validation patients are part of this fit. They no longer provide independent validation. A deterministic patient hash assigns those patients to folds. Test patients stay outside all fits.
+
+| Profile | Accuracy | Balanced accuracy | Sensitivity | Specificity | Missed malignant | False positives |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| balanced | 72.5% | 72.3% | 70.9% | 73.6% | 71 | 92 |
+| sensitivity | 71.5% | 71.9% | 74.2% | 69.6% | 63 | 106 |
+| equal-cost | 73.0% | 72.0% | 66.0% | 77.9% | 83 | 77 |
+
+Both refit profiles have test ROC AUC 0.787. The sensitivity profile uses an out-of-fold threshold balancing sensitivity and specificity. The equal-cost profile uses the midpoint of a sigmoid fitted to out-of-fold scores. Its Brier score was 0.185 on this annotated cohort. The terminal displays raw model scores. They do not estimate individual clinical risk.
+
+The equal-cost profile classified three more images correctly but missed twelve additional malignant images. Its paired 95% bootstrap interval for accuracy change spans −2.05 to +3.12 percentage points. The sensitivity profile detected eight more malignant images with fourteen additional false positives. Its sensitivity difference interval spans +0.74 to +6.61 points. These exploratory intervals use 5,000 patient-level resamples and do not adjust for repeated experiments.
+
+```bash
+bash Model_Preparation.sh --predict 12 --profile sensitivity
+bash Model_Preparation.sh --evaluate --profile equal-cost
+python "python files/compare_profiles.py"
+```
+
+Run the standard evaluation first to populate the feature cache. To regenerate only the optional checkpoint, run `python "python files/refit_development.py"`. The ordinary ML stage leaves this separate checkpoint unchanged.
+
+### Other research trials
+
+| Candidate | Test accuracy | Sensitivity | ROC AUC |
+| --- | ---: | ---: | ---: |
+| EfficientNet and DenseNet | 71.3% | 67.6% | 0.790 |
+| Equal-weight fusion including ConvNeXt | 69.6% | 74.6% | 0.788 |
+| Stacking with auxiliary spatial supervision | 71.7% | 66.0% | 0.782 |
+
+These candidates did not improve both accuracy and sensitivity. Their code is included for research. Their weights and feature caches are local only. For the three-backbone trial run `python "python files/joint_ridge.py"` then repeat with `--evaluate`. For spatial stacking, first run `spatial_features.py` and `spatial_head.py` in the same script directory, then add `--stack` to both joint ridge commands. These experiments require extra disk space and download torchvision weights. The main inference commands require neither of those extra backbones.
+
 ## Baseline results · 16 December 2026
 
 The patient-grouped subset has 2,987 images from 1,534 patients. Training uses 2,154 images across five folds. Validation uses 240 images. Testing uses 593 images from 317 patients. Seven images contribute classification labels only because their masks could not be registered reliably. The split is specific to this repository.

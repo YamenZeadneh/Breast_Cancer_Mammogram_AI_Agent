@@ -7,16 +7,17 @@ import numpy as np
 import breast_ensemble as be
 import malignancy_features as mf
 import terminal_ui as ui
+import refit_development as refit
 
 
 @torch.inference_mode()
-def score(paths,cpu=False):
+def score(paths,cpu=False,profile="balanced"):
     paths=[Path(p).resolve(strict=True) for p in paths]
     if not paths or len(paths)!=len(set(paths)):
         raise ValueError("Provide distinct views of one breast.")
     if len({p.parent.name[0] for p in paths if p.parent.name in mf.cv.VIEWS})>1:
         raise ValueError("Do not mix left and right breasts.")
-    state=torch.load(be.PATH,map_location="cpu",weights_only=True)
+    state=refit.checkpoint(profile)
     digest=hashlib.sha256(mf.PRETRAINED.read_bytes()).hexdigest()
     if any(m["weights"]!=digest for m in state["models"]):
         raise ValueError("Unexpected backbone weights")
@@ -53,12 +54,12 @@ def resolve_inputs(inputs):
     return paths
 
 
-def run(inputs,cpu=False):
+def run(inputs,cpu=False,profile="balanced"):
     paths=resolve_inputs(inputs)
     device="CPU" if cpu or not torch.cuda.is_available() else torch.cuda.get_device_name(0)
-    ui.header("PREDICT",device,f"{len(paths)} processed PNG(s)")
+    ui.header("PREDICT / "+profile,device,f"{len(paths)} processed PNG(s)")
     with mf.cv.console.status("Reading images and scoring views...",spinner="dots"):
-        value,cut=score(paths,cpu)
+        value,cut=score(paths,cpu,profile)
     ui.prediction(paths,value,cut)
 
 
@@ -66,8 +67,9 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("inputs",nargs="+",metavar="ID_OR_PNG")
     p.add_argument("--cpu",action="store_true")
+    p.add_argument("--profile",choices=["balanced","sensitivity","equal-cost"],default="balanced")
     args=p.parse_args()
     try:
-        run(args.inputs,args.cpu)
+        run(args.inputs,args.cpu,args.profile)
     except (OSError,ValueError) as exc:
         p.error(str(exc))

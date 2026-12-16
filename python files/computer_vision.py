@@ -296,7 +296,12 @@ def main(argv=None):
     actions.add_argument("--predict",nargs="+",metavar="ID_OR_PNG",help="Use a saved model on one image ID with its paired views, or explicit processed PNGs")
     actions.add_argument("--evaluate",action="store_true",help="Evaluate saved weights on processed images without training")
     actions.add_argument("--processed",action="store_true",help="Retrain starting at CV with verified processed PNGs")
+    p.add_argument("--profile",choices=["balanced","sensitivity","equal-cost"],
+                   help="Saved checkpoint and operating point for --predict or --evaluate")
     args = p.parse_args(argv)
+    if args.profile and not (args.predict or args.evaluate):
+        p.error("--profile requires --predict or --evaluate")
+    args.profile=args.profile or "balanced"
     if args.processed:
         if args.only or args.start or args.delete_originals:
             p.error("--processed starts at CV and cannot be combined with --only, --from or --delete-originals")
@@ -319,11 +324,15 @@ def main(argv=None):
         os.environ["MAMMO_DEVICE"]="cpu"
     if args.predict:
         import predict_breast
-        predict_breast.run(args.predict,args.cpu)
+        predict_breast.run(args.predict,args.cpu,args.profile)
         return
     if args.evaluate:
         import breast_ensemble as be
-        ui.header("EVALUATE",device,"Saved model  /  processed PNGs")
+        ui.header("EVALUATE",device,args.profile+"  /  processed PNGs")
+        if args.profile!="balanced":
+            import refit_development
+            refit_development.evaluate(args.profile,args.cpu)
+            return
         state=torch.load(be.PATH,map_location="cpu",weights_only=True)
         be.mf.extract(required=[m["source"] for m in state["models"]],cpu=args.cpu)
         be.evaluate()
