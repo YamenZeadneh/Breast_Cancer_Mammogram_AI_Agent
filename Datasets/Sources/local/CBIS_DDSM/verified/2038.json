@@ -1,0 +1,1 @@
+{"height":6032,"width":3416,"sha256":"7ed9b13308966142fe629c662040ddea3bf756415ea0c5c9e32350e082d94a9a","findings":[{"categories":["Mass"],"bbox_xyxy":[1122,2721,1416,3045],"mask":"Heatmap/R-MLO/2038_0.png","sha256":"2e3055d49708500cdc809be2419122421751dea05bb2fd396735fcf25c15551b"}]}

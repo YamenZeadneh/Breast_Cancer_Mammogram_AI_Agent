@@ -230,3 +230,18 @@ __marimo__/
 !/processed Dataset/Images/*/.gitignore
 !/processed Dataset/Heatmap/*/.gitignore
 torchinductor_yamin/
+
+/Datasets/Expanded/
+/Datasets/Sources/local/VinDr/expanded.csv
+/Datasets/Sources/local/client/
+/Datasets/Sources/local/*.log
+/processed Dataset/Expanded/
+/Datasets/Images/**/*.partial
+/Datasets/Images/**/*.dcm
+/Datasets/Sources/local/download.lock
+
+/Datasets/CBIS-DDsm/
+/Datasets/Sources/local/CBIS_DDSM/
+/processed Dataset/CBIS-DDSM/
+
+/processed Dataset/system-commandline-sentinel-files/

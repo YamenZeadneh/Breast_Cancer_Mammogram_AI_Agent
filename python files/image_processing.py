@@ -1,4 +1,5 @@
 import os
+import json
 import sys
 import warnings
 from pathlib import Path
@@ -6,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pydicom
 from scipy.ndimage import gaussian_filter
-from PIL import Image, ImageFilter
+from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +16,25 @@ OUTPUT = ROOT / "processed Dataset"
 
 
 SPACING_MM = 0.085
+
+
+def check_acquisition(ds, fields):
+    """Use DICOM as the authority and fill missing spacing from verified metadata."""
+    if (int(fields["Rows"]),int(fields["Columns"])) != (ds.Rows,ds.Columns):
+        raise ValueError("CSV dimensions disagree with DICOM")
+    if fields["Photometric"] != ds.PhotometricInterpretation:
+        raise ValueError("CSV photometric interpretation disagrees with DICOM")
+    for column,tag in (("PixelSpacing","PixelSpacing"),("DetectorSpacing","ImagerPixelSpacing")):
+        if not fields[column]:
+            continue
+        spacing = np.asarray(json.loads(fields[column]),dtype=float)
+        if spacing.shape!=(2,) or not np.isfinite(spacing).all() or min(spacing)<=0:
+            raise ValueError(f"Invalid {column}")
+        actual = ds.get(tag)
+        if actual is None or len(actual)==0:
+            setattr(ds,tag,spacing.tolist())
+        elif not np.allclose(np.asarray(actual,dtype=float),spacing,atol=0.0001):
+            raise ValueError(f"CSV and DICOM disagree on {column}")
 
 
 def output_size(ds):
@@ -116,21 +136,20 @@ def prepare_image(pixels, ds=None):
 
 def process_image(image_path):
     path = Path(image_path)
-    base = ROOT if path.parts and path.parts[0].lower() == "datasets" else DATA
-    source = (base / path).resolve()
+    # Masks already live at their final destination. Never overwrite a source ROI.
+    if path.parts and path.parts[0].lower() in ("datasets","processed dataset"):
+        path = ROOT / path
+    elif path.parts and path.parts[0].lower() == "heatmap":
+        path = OUTPUT / path
+    source = (DATA / path).resolve()
+    if source.is_relative_to(OUTPUT / "Heatmap"):
+        with Image.open(source) as mask:
+            mask.verify()
+        return source
     kind, *parts = source.relative_to(DATA).parts
     relative = Path(*parts)
     info = PngInfo()
-    if kind.lower() == "heatmap":
-        folder = "Heatmap"
-        dicom = DATA / "Images" / relative.with_suffix(".dcm")
-        ds = pydicom.dcmread(dicom, stop_before_pixels=True)
-        with Image.open(source) as mask:
-            if mask.size != (ds.Columns, ds.Rows):
-                raise ValueError("Mask and original image dimensions differ")
-            mask = mask.convert("L").resize(output_size(ds), Image.Resampling.NEAREST)
-            result = mask.filter(ImageFilter.SHARPEN)
-    elif kind.lower() == "images":
+    if kind.lower() == "images":
         folder = "Images"
         info.add(b"sBIT", bytes([12]))
         if source.suffix.lower() == ".dcm":
@@ -141,7 +160,7 @@ def process_image(image_path):
             with Image.open(source) as image:
                 result = prepare_image(np.asarray(image.convert("F")))
     else:
-        raise ValueError("Expected a file under Datasets/Images or Datasets/Heatmap")
+        raise ValueError("Expected a file under Datasets/Images or processed Dataset/Heatmap")
 
     target = (OUTPUT / folder / relative.with_suffix(".png")).resolve()
     if not target.is_relative_to(OUTPUT):

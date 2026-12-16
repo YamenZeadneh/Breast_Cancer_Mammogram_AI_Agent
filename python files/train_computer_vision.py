@@ -1,7 +1,5 @@
 """Research baseline. Reads processed PNGs only. Never creates training images."""
-import argparse
 import csv
-import json
 import math
 import os
 import random
@@ -10,6 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
+from study_tables import load as table
 from PIL import Image
 from rich.console import Console, Group
 from rich.progress import (Progress, SpinnerColumn, BarColumn, TextColumn,
@@ -113,71 +112,15 @@ def finding_report(actual, scores, peak_inside, names):
         pred = (scores[:, i] >= 0.5).astype(int)
         cm = np.zeros((2, 2), dtype=int)
         np.add.at(cm, (truth, pred), 1)
+        localized = (truth == 1) & (peak_inside[:, i] >= 0)
         result[name] = dict(**per_class(cm, 1), confusion_matrix=cm.tolist(),
                             false_positives=int(cm[0, 1]),
-                            peak_in_box_rate=ratio((peak_inside[:, i] * truth).sum(), truth.sum()))
+                            localization_count=int(localized.sum()),
+                            peak_in_box_rate=ratio(peak_inside[localized, i].sum(), localized.sum()))
     return result
 
 
 # Dataset loading
-def table(path):
-    rows = {}
-    with path.open(encoding="utf-8-sig", newline="") as f:
-        for row in csv.DictReader(f):
-            key = row["ID"].strip()
-            if not key or key in rows:
-                raise ValueError(f"Missing or duplicate ID in {path.name}")
-            rows[key] = row
-    return rows
-
-
-def split_ids(inputs):
-    """Sort by numeric ID. Group repeat studies if a patient identifier is supplied."""
-    if len(inputs) < 2:
-        raise ValueError("Need at least two independent groups")
-    field = next((k for k in inputs[next(iter(inputs))]
-                  if k.lower().replace("_", "") == "patientid"), None)
-    groups = defaultdict(list)
-    order = sorted(inputs, key=int) if all(k.isdecimal() for k in inputs) else sorted(inputs)
-    for key in order:
-        patient = (inputs[key].get(field) or "").strip() if field else key
-        if not patient:
-            raise ValueError(f"Missing {field} for study {key}")
-        groups[patient].append(key)
-    if len(groups) < 2:
-        raise ValueError("Need at least two independent groups")
-    n_test = (len(groups) + 19) // 20
-    keys = list(groups.values())
-    return [[key for group in part for key in group]
-            for part in (keys[:-n_test], keys[-n_test:])]
-
-
-def select_images():
-    inputs = table(MODEL.parent / "cv_input.csv")
-    labels = table(MODEL.parent / "cv_output.csv")
-    if inputs.keys() != labels.keys():
-        raise ValueError("CV input/output IDs differ")
-    field = next((k for k in next(iter(inputs.values()))
-                  if k.lower().replace("_", "") == "patientid"), None)
-    seen, partitions = set(), []
-    for keys in split_ids(inputs):
-        samples = []
-        for key in keys:
-            for view in VIEWS:
-                rel = Path(inputs[key][view]).relative_to("Images").with_suffix(".png")
-                path = (IMAGES / rel).resolve()
-                if not path.is_relative_to(IMAGES) or path in seen or not path.is_file():
-                    raise ValueError(f"Missing, duplicate or invalid image: {path}")
-                seen.add(path)
-                desc = json.loads(labels[key][view + "_Description"])
-                if desc["view"] != view:
-                    raise ValueError(f"View mismatch for {rel}")
-                desc["_group"] = inputs[key][field].strip() if field else key
-                samples.append((path, desc))
-        partitions.append(samples)
-    return partitions
-
-
 class StratifiedOrder:
     """Spread each density/finding stratum across batches without duplicating images."""
     def __init__(self, rows, seed):
@@ -226,7 +169,15 @@ class Mammograms:
         # Targets only. The network never receives reference boxes as inputs.
         grid = self.size // 16
         boxes = np.zeros((len(self.classes), grid, grid), dtype=np.float32)
+        presence = np.zeros(len(self.classes), dtype=np.float32)
+        spatial = True
         for finding in desc["annotated_findings"]:
+            for category in finding["categories"]:
+                if category in self.classes:
+                    presence[self.classes.index(category)] = 1
+            if not finding.get("localization_verified", True):
+                spatial = False
+                continue
             x1, y1, x2, y2 = finding["bbox_xyxy"]
             sx, sy = w / (16 * desc["width"]), h / (16 * desc["height"])
             for category in finding["categories"]:
@@ -234,7 +185,7 @@ class Mammograms:
                     channel = self.classes.index(category)
                     boxes[channel, max(0,int(y1*sy)):math.ceil(y2*sy),
                           max(0,int(x1*sx)):math.ceil(x2*sx)] = 1
-        return pixels, DENSITIES.index(desc["density"]), boxes
+        return pixels, DENSITIES.index(desc["density"]), boxes, presence, spatial
 
 
 def validation_split(samples, seed):
@@ -295,7 +246,7 @@ def build_model(num_classes, pretrained=False):
     return VisionModel()
 
 
-def fit(train, test, args, destination=MODEL, *, validation=None):
+def fit(train, test, args, destination=MODEL, *, validation=None, fold_only=False):
     import torch
     from torch.nn import functional as F
     from torch.utils.data import DataLoader
@@ -348,7 +299,7 @@ def fit(train, test, args, destination=MODEL, *, validation=None):
         losses = correct = count = 0
         with torch.set_grad_enabled(training):
             for batch in track(batches, f"{title} | {size}px", latest):
-                x, density, boxes = [t.to(device, non_blocking=cuda) for t in batch]
+                x, density, boxes, presence, spatial = [t.to(device, non_blocking=cuda) for t in batch]
                 x = x.float()
                 if x.shape[-1] != size:
                     x = F.interpolate(x, (size, size), mode="area")
@@ -362,7 +313,6 @@ def fit(train, test, args, destination=MODEL, *, validation=None):
                     logits, maps, finding_logits = model(x)
                     density_loss = F.cross_entropy(logits, density,
                                                    weight=density_weights if training else None, reduction="none").mean()
-                presence = boxes.amax((2, 3))
                 finding_loss = F.binary_cross_entropy_with_logits(
                     finding_logits.float(), presence, pos_weight=pos_weights if training else None)
                 if not training:
@@ -371,11 +321,15 @@ def fit(train, test, args, destination=MODEL, *, validation=None):
                     targets.extend(presence.tolist())
                     scores.extend(finding_logits.float().sigmoid().tolist())
                     peak = maps.flatten(2).argmax(2, keepdim=True)
-                    hits.extend(boxes.flatten(2).gather(2, peak).squeeze(2).tolist())
+                    hit = boxes.flatten(2).gather(2, peak).squeeze(2)
+                    hits.extend(hit.masked_fill(~spatial[:,None], -1).tolist())
                 # Balance sparse annotated regions against background cells.
                 bce = F.binary_cross_entropy_with_logits(maps.float(), boxes, reduction="none")
-                pos = (bce * boxes).sum() / boxes.sum().clamp_min(1)
-                neg = (bce * (1 - boxes)).sum() / (1 - boxes).sum().clamp_min(1)
+                # Unregistered masks supply neither positive nor background pixels.
+                valid = spatial[:,None,None,None]
+                positives, negatives = boxes * valid, (1 - boxes) * valid
+                pos = (bce * positives).sum() / positives.sum().clamp_min(1)
+                neg = (bce * negatives).sum() / negatives.sum().clamp_min(1)
                 loss = density_loss + 0.25 * (pos + neg) + 0.25 * finding_loss
                 if not torch.isfinite(loss):
                     raise ArithmeticError("Non-finite training loss")
@@ -402,6 +356,12 @@ def fit(train, test, args, destination=MODEL, *, validation=None):
     sampler = StratifiedOrder(train, args.seed)
     best, best_epoch, history = float("inf"), 0, []
     previous = None
+    if fold_only:
+        for epoch in range(1,args.epochs+1):
+            size = resolution(epoch)
+            batches = loader(train,True,size,sampler)
+            run(batches,True,size,f"OOF train {epoch}/{args.epochs}")
+        return model.eval(), classes
     val_batches = loader(validation, False, args.size)
     for epoch in range(1, args.epochs + 1):
         size = resolution(epoch)
@@ -471,26 +431,8 @@ def fit(train, test, args, destination=MODEL, *, validation=None):
     console.print("[green]Saved and verified[/]", destination.name)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--all", action="store_true", help="Use all groups (default)")
-    parser.add_argument("--batch-size", type=int, default=8)
-    parser.add_argument("--epochs", type=int, default=50)
-    parser.add_argument("--size", type=int, default=1024)
-    parser.add_argument("--patience", type=int, default=4)
-    parser.add_argument("--workers", type=int, default=0, help="Try 2 for large datasets on Windows")
-    parser.add_argument("--cpu", action="store_true", help="Force CPU for troubleshooting")
-    parser.add_argument("--seed", type=int, default=42)
-    args = parser.parse_args()
-    if min(args.epochs, args.batch_size, args.patience) < 1 or args.size < 32 or args.size % 32 or args.workers < 0:
-        parser.error("Use positive epochs/batch, size divisible by 32, and nonnegative workers")
-    try:
-        train, test = select_images()
-    except ValueError as exc:
-        parser.error(str(exc))
-    fit(train, test, args)
-
-
 if __name__ == "__main__":
-    main()
-
+    import sys
+    import computer_vision as pipeline
+    pipeline.main(["--only","cv",*(a for a in sys.argv[1:] if a!="--all")])
+    pipeline.finish_training()

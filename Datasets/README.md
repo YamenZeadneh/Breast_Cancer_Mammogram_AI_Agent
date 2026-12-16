@@ -1,11 +1,26 @@
-# Local mammography dataset
+# CBIS-DDSM local dataset
 
-The active cohort consists of 100 distinct VinDr-Mammo study IDs, numbered 1 through 100 in sorted study order. The released annotations identify examinations. A stable patient key is unavailable, so the number of distinct people cannot be independently verified. The old 12 CBIS-DDSM records are excluded. Their source files and examples are unrelated to these IDs.
+Source: Lee et al., [CBIS-DDSM, TCIA](https://doi.org/10.7937/K9/TCIA.2016.7O02S9CY), CC BY 3.0.
+Local derivatives include a patient-grouped subset, ROI masks and bounding boxes.
 
-Each row of Input.csv, Output.csv, cv_input.csv and cv_output.csv uses the same ID. Resolve paths relative to Datasets. Each study has four views (L-CC, R-CC, L-MLO, R-MLO). Images/<view>/<ID>.dcm holds original DICOM files. Heatmap/<view>/<ID>.png holds binary masks generated from annotation boxes. Empty masks indicate no box in the source. Descriptions are generated from annotations. Previous images are unavailable (0), comparison is unavailable and missing ages remain blank.
+Run Datasets\Expanded.cmd to monitor the download or append resume to restart it.
+Closing the monitor leaves the worker running. The worker reserves 10 GiB of free space.
 
-The restricted source metadata, official splits and preparation report live under Sources/local/VinDr. Exclude test studies from training. Keep all local data out of Git. A CSV row can exist before its DICOM files finish downloading. Check the files before training.
+Each ID identifies one image. All views of a patient share one partition and, for
+training, one of five folds. ML features for training come from out-of-fold CV
+predictions. Validation and test use the fitted development model.
 
-The full source contains 5,000 studies. The desktop development limit is 100 studies (400 images). Allow roughly 7 GB for source images and additional space for processing. This subset is for development only.
+- Input.csv tracks all planned images with ready, image_only, pending or review status.
+- Output.csv lists the corresponding pathology, assessment, categories and density.
+- processed Dataset/cv_input.csv lists ready and image_only images. The DICOM path is
+  relative to Datasets. The PNG path is relative to processed Dataset and is
+  produced by the processing stage. The checksum refers to the DICOM.
+- processed Dataset/cv_output.csv pairs each verified ID with density and lesion
+  counts. Each annotated finding includes a category, mask path relative to
+  processed Dataset, mask checksum and original pixel box with exclusive right/bottom edges.
+  CV localization uses the boxes as targets. Pathology is the downstream ML target.
 
-See [download instructions](Sources/VINDR_DOWNLOAD.md) and [PhysioNet](https://physionet.org/content/vindr-mammo/1.0.0/).
+The worker refreshes these files in batches. Run bash Model_Preparation.sh --check-tables
+during transfer to check the published snapshot. Once pending images are resolved,
+run bash Model_Preparation.sh --check to verify source hashes before training.
+Unresolved review cases remain excluded. After source checks, export_review_masks.py can mark cases as image_only when an independent crop confirms the image but the mask alignment remains uncertain. These entries have a null bounding box. processed Dataset/Heatmap/Review contains native masks and full-size candidates ending in _full.png. Only classification labels count for these entries in training and evaluation.

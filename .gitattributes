@@ -1,0 +1,4 @@
+# Keep hashed preprocessing sources and exported CSV bytes identical on checkout.
+"python files/*.py" -text
+"processed Dataset/**" -text
+Datasets/Sources/local/CBIS_DDSM/** -text
