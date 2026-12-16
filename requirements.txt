@@ -10,3 +10,8 @@ scikit-learn
 torch
 torchvision
 matplotlib
+
+Pillow
+
+scipy
+rich
