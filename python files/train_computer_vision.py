@@ -50,6 +50,18 @@ def track(items, title, latest=""):
             progress.advance(task)
 
 
+def epoch_rows(history, best_epoch):
+    def line(label, row):
+        return (f"{label:<6} | Epoch {row['epoch']:2} | Loss {row['train_loss']:.4f} | "
+                f"Val loss {row['validation_loss']:.4f} | "
+                f"Val accuracy {row['validation_accuracy']:.1%}")
+
+    last = line("Latest", history[-1])
+    best = (line("Best", history[best_epoch - 1]) if best_epoch
+            else "Best   | Waiting for full resolution")
+    return last + "\n" + best
+
+
 def summary(metrics):
     d = metrics["density"]
     table = Table(title="Test results | Density", header_style="bold cyan")
@@ -300,7 +312,7 @@ def fit(train, test, args, destination=MODEL):
         raise ValueError("No annotated findings in training subset. Check annotations.")
     console.print(f"Images: {len(development)} development "
                   f"({len(train)} train + {len(validation)} validation) | {len(test)} test")
-    console.print(f"Limit {args.epochs} epochs  |  Patience {args.patience}  |  Up to {args.size}px")
+    console.print(f"Limit {args.epochs} epochs  |  Patience {args.patience}  |  Max input {args.size} x {args.size} px")
 
     def initialize(rows):
         torch.manual_seed(args.seed)
@@ -398,18 +410,18 @@ def fit(train, test, args, destination=MODEL):
         stats = run(batches, True, size, f"Train {epoch}/{args.epochs}")
         val = run(val_batches, False, args.size, f"Validate {epoch}/{args.epochs}")
         history.append(dict(epoch=epoch, size=size, train_loss=stats["loss"],
-                            validation_loss=val["loss"]))
-        latest = (f"Epoch {epoch}  |  Loss {stats['loss']:.4f}  |  "
-                  f"Val loss {val['loss']:.4f}  |  Val accuracy {val['density']['accuracy']:.1%}")
+                            validation_loss=val["loss"],
+                            validation_accuracy=val["density"]["accuracy"]))
         if size == args.size:
             if val["loss"] < best - 0.001:
                 best, best_epoch = val["loss"], epoch
-            if epoch - best_epoch >= args.patience:
-                print("Early stopping at epoch", epoch, flush=True)
-                break
+        latest = epoch_rows(history, best_epoch)
+        if best_epoch and epoch - best_epoch >= args.patience:
+            console.print(f"Early stopping at epoch {epoch}")
+            break
     del batches, val_batches, model, optimizer
     # Refit from the same ImageNet initialization for the selected duration.
-    latest = ""
+    selection_rows = latest
     console.rule(f"[bold cyan]Refit | {len(development)} images | {best_epoch} epochs")
     model, optimizer, scaler, density_weights, pos_weights = initialize(development)
     sampler = StratifiedOrder(development, args.seed)
@@ -420,7 +432,7 @@ def fit(train, test, args, destination=MODEL):
             batches = loader(development, True, size, sampler)
             previous = size
         stats = run(batches, True, size, f"Refit {epoch}/{best_epoch}")
-        latest = (f"Refit {epoch}  |  Loss {stats['loss']:.4f}  |  "
+        latest = (selection_rows + f"\nRefit {epoch}  |  Loss {stats['loss']:.4f}  |  "
                   f"Accuracy {stats['density_correct']/stats['images']:.1%}")
     del batches
     metrics = run(loader(test, False, args.size), False, args.size, "Testing")
@@ -436,6 +448,7 @@ def fit(train, test, args, destination=MODEL):
                    threshold=0.5, absent_means="No annotation recorded",
                    untrained_categories=sorted({c for _, d in test for f in d["annotated_findings"]
                                                 for c in f["categories"]} - set(classes)))
+    console.print(selection_rows, highlight=False)
     summary(metrics)
     checkpoint = {
         "state_dict": model.state_dict(), "categories": classes, "density": DENSITIES,

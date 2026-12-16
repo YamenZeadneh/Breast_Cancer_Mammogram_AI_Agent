@@ -4,50 +4,41 @@
 
 Development is limited to 100 VinDr-Mammo examinations (400 mammograms) because the project owner's current desktop computer is insufficient for the full dataset. Estimated raw subset size: 7–7.3 GB. See [dataset size and hardware limitations](Datasets/README.md).
 
-## Architecture
-
-The active EfficientNet-B0 model processes one mammogram at a time. All views of an exam stay in the same split. The training script handles progress and evaluation. Later stages are on hold.
+## Architecture (planned)
 
 ```mermaid
 flowchart TD
     subgraph CV["Computer_Vision_Model_Preparation.sh"]
-        A["Datasets / Images and Heatmap"] --> B("image_processing.py")
-        B --> X["Processed mammograms"]
-        B --> Y["4 reference masks per ID"]
-        I["cv_input.csv"] -->|Match ID and view| T("train_computer_vision.py<br/>Training, progress and metrics")
-        X -->|One image at a time| T
-        D["cv_output.csv"] -->|Reference labels and boxes| T
-        T --> E["computer_vision_model.pth"]
+        A["cv_input.csv"] --> B("image_processing.py")
+        B --> C("train_computer_vision.py")
+        D["cv_output.csv"] --> C
+        C --> E["computer_vision_model.pth"]
     end
 
-    subgraph MODEL["Prepare ML tables"]
-        F["Input.csv"] -->|ID, age and prior fields| PI["processed_input.csv"]
-        V("computer_vision.py") -->|Images_Description| PI
-        G["Output.csv"] -->|ID and reference findings| PO["processed_output.csv"]
-        H("computer_vision.py - reference export") -->|Heatmaps_Description| PO
-        PI -->|Features| K("train_ML.py - planned")
-        PO -->|Targets| K
+    subgraph MODEL["Model_Preparation.sh"]
+        F["input.csv"] --> G("image_processing.py")
+        G --> H("computer_vision.py")
+        I["output.csv"] --> H
+        H --> J["processed_input.csv · Images_Description<br/>processed_output.csv · Heatmaps_Description"]
+        J --> K("train_ML.py")
         K --> L["ML.pth"]
     end
 
-    subgraph APP["Final app - planned"]
-        M["User mammograms"] --> N("image_processing.py")
+    subgraph APP["Final_App"]
+        M["User input"] --> N("image_processing.py")
         N --> O("computer_vision.py")
-        O --> P["Exam description"]
+        O --> P["processed input"]
         P --> Q("ML.py")
         Q --> R["LLM"]
     end
 
-    X --> V
-    T -->|Three cross-fitted models for development| V
-    E -->|Held-out exams| V
-    D -->|Reference mask descriptions| H
+    E --> H
     E --> O
     L --> Q
 
     style CV fill:#fff2cc,stroke:#d6b656,color:#000
     style MODEL fill:#ffe6cc,stroke:#ff9900,color:#000
-    style APP fill:#f8cecc,stroke:#b85450,color:#000
+    style APP fill:#f8cecc,stroke:#ff3333,color:#000
     classDef default fill:#edf3ff,stroke:#99bbff,color:#000
     style R fill:#f1edff,stroke:#bb99ff,color:#000
 ```

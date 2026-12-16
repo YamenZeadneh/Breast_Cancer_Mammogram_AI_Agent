@@ -222,6 +222,11 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-processed Dataset/Heatmap/*
-processed Dataset/Images/*
-
+# Only track ignore rules in processed image folders.
+/processed Dataset/Images/**
+/processed Dataset/Heatmap/**
+!/processed Dataset/Images/*/
+!/processed Dataset/Heatmap/*/
+!/processed Dataset/Images/*/.gitignore
+!/processed Dataset/Heatmap/*/.gitignore
+torchinductor_yamin/
