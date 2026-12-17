@@ -106,13 +106,44 @@ def select(x,part):
     return (z[:,:,0] if part=="cls" else z[:,:,1:]).flatten(1)
 
 
+def sources(state):
+    return {name for m in state["models"] for name in m["source"].split("+")}
+
+
 def score(rows,state,raw):
+    raw=dict(raw)
+    for m in state["models"]:
+        source=m["source"]
+        if source not in raw:
+            a,b=source.split("+")
+            raw[source]=(raw[a]+raw[b])*.5
+    if state.get("architecture")=="combined_adaptive_v1":
+        route=state["router"]
+        x=(raw["vit_0"]+raw["vit_1"])*.5
+        cbis=(be.transform(x,rows,"normalized",route["mean"],route["std"])@route["coef"]).numpy()+route["bias"]>=.5
+        result=np.zeros(len(rows))
+        for c in (0,1):
+            mask=cbis==bool(c)
+            if not mask.any():continue
+            subset=[r for r,b in zip(rows,mask) if b]
+            result[mask]=-state["offsets"][c]
+            for m in state["models"]:
+                params=m["stats"][c]
+                features=select(raw[m["source"]][mask],m["part"])
+                values=be.transform(features,subset,"normalized",params["mean"],params["std"])
+                result[mask]+=(values@params["coef"]).numpy()
+        if "fusion" in state:
+            common=score(rows,state["shared"],raw)-state["shared"]["threshold"]
+            for c,(u,v,t) in enumerate(state["fusion"]):
+                mask=cbis==bool(c)
+                result[mask]=u*result[mask]+v*common[mask]-t
+        return result
     return sum(be.transform(select(raw[m["source"]],m["part"]),rows,"normalized",m["mean"],m["std"])@m["coef"] for m in state["models"]).numpy()
 
 
 def predict(rows,state):
     if mf.fingerprint(rows)!=state["source_key"]:raise ValueError("Snapshot mismatch")
-    return score(rows,state,{k:data(rows,k) for k in {m["source"] for m in state["models"]}})
+    return score(rows,state,{k:data(rows,k) for k in sources(state)})
 
 
 if __name__=="__main__":

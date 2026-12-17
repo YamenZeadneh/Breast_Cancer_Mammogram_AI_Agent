@@ -17,7 +17,7 @@ def score(paths,cpu=False,profile="hybrid"):
         raise ValueError("Provide distinct views of one breast.")
     if len({p.parent.name[0] for p in paths if p.parent.name in mf.cv.VIEWS})>1:
         raise ValueError("Do not mix left and right breasts.")
-    if profile in ("hybrid","blend"):
+    if profile in ("hybrid","blend","paired","merged"):
         from hybrid import Predictor,checkpoint
         return Predictor(cpu,checkpoint(profile)).predict(paths)
     state=refit.checkpoint(profile)
@@ -58,9 +58,23 @@ def resolve_inputs(inputs):
 
 
 def run(inputs,cpu=False,profile="hybrid"):
-    paths=resolve_inputs(inputs)
+    if profile=="merged" and len(inputs)==1 and inputs[0].startswith("CMMD/"):
+        from cmmd_features import ROOT
+        import json,re
+        if not re.fullmatch(r"CMMD/D[12]-[0-9]{4}/[LR]",inputs[0]):
+            raise ValueError("Use CMMD/D1-0001/L with the patient ID and annotated side")
+        _,pid,side=inputs[0].split("/")
+        index=json.loads((ROOT/"index"/(pid+".json")).read_text())
+        selected=[r for r in index if r["patient_id"]==pid and r["view"][0]==side]
+        if len(selected)!=2:raise ValueError("No annotated pair on this side")
+        paths=[ROOT/"PNG"/r["png"] for r in selected]
+        for p,r in zip(paths,selected):
+            if p.parent!=ROOT/"PNG" or hashlib.sha256(p.read_bytes()).hexdigest()!=r["digest"]:
+                raise ValueError("Invalid CMMD image")
+    else:
+        paths=resolve_inputs(inputs)
     device="CPU" if cpu or not torch.cuda.is_available() else torch.cuda.get_device_name(0)
-    ui.header("PREDICT / "+profile,device,f"{len(paths)} processed PNG(s)")
+    ui.header("PREDICT / "+profile,device,f"{len(paths)} processed PNG(s)",dataset="CBIS-DDSM + CMMD" if profile=="merged" else "CBIS-DDSM")
     with mf.cv.console.status("Reading images and scoring views...",spinner="dots"):
         value,cut=score(paths,cpu,profile)
     ui.prediction(paths,value,cut)
@@ -70,7 +84,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("inputs",nargs="+",metavar="ID_OR_PNG")
     p.add_argument("--cpu",action="store_true")
-    p.add_argument("--profile",choices=["blend","hybrid","balanced","sensitivity","equal-cost"],default="hybrid")
+    p.add_argument("--profile",choices=["merged","paired","blend","hybrid","balanced","sensitivity","equal-cost"],default="hybrid")
     args=p.parse_args()
     try:
         run(args.inputs,args.cpu,args.profile)

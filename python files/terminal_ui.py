@@ -6,9 +6,9 @@ from rich.text import Text
 from train_computer_vision import console
 
 
-def header(mode,device,details):
+def header(mode,device,details,dataset="CBIS-DDSM"):
     body=Text()
-    body.append("CBIS-DDSM",style="bold cyan")
+    body.append(dataset,style="bold cyan")
     body.append("   /   "+mode+"\n",style="bold white")
     body.append(device,style="bright_blue")
     if details:

@@ -296,7 +296,7 @@ def main(argv=None):
     actions.add_argument("--predict",nargs="+",metavar="ID_OR_PNG",help="Use a saved model on one image ID with its paired views, or explicit processed PNGs")
     actions.add_argument("--evaluate",action="store_true",help="Evaluate saved weights on processed images without training")
     actions.add_argument("--processed",action="store_true",help="Retrain starting at CV with verified processed PNGs")
-    p.add_argument("--profile",choices=["blend","hybrid","balanced","sensitivity","equal-cost"],
+    p.add_argument("--profile",choices=["merged","paired","blend","hybrid","balanced","sensitivity","equal-cost"],
                    help="Saved checkpoint and operating point for --predict or --evaluate")
     args = p.parse_args(argv)
     if args.profile and not (args.predict or args.evaluate):
@@ -327,9 +327,14 @@ def main(argv=None):
         predict_breast.run(args.predict,args.cpu,args.profile)
         return
     if args.evaluate:
+        if args.profile=="merged":
+            import evaluate_merged
+            ui.header("EVALUATE","CPU","merged  /  cached image features",dataset="CBIS-DDSM + CMMD")
+            evaluate_merged.evaluate()
+            return
         import breast_ensemble as be
         ui.header("EVALUATE",device,args.profile+"  /  processed PNGs")
-        if args.profile in ("hybrid","blend"):
+        if args.profile in ("hybrid","blend","paired"):
             import hybrid
             hybrid.evaluate(args.cpu,hybrid.checkpoint(args.profile))
             return

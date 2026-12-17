@@ -4,7 +4,7 @@ import torch
 import vit_candidate as vc
 from hybrid import checkpoint
 
-def compare(rows, draws=10000):
+def compare(rows, draws=10000, candidate="blend", reference="hybrid"):
     test=np.array([r["split"]=="test" for r in rows])
     patients=np.array([r["patient_id"] for r in rows])[test]
     _,idx=np.unique(patients,return_inverse=True)
@@ -12,7 +12,7 @@ def compare(rows, draws=10000):
     def correct(profile):
         state=torch.load(checkpoint(profile),map_location="cpu",weights_only=True)
         return ((vc.predict(rows,state)[test]>=state["threshold"])==truth).astype(int)
-    diff=correct("blend")-correct("hybrid")
+    diff=correct(candidate)-correct(reference)
     rng=np.random.default_rng(20261217)
     sample=rng.integers(idx.max()+1,size=(draws,idx.max()+1))
     for name,mask in (("accuracy",np.ones_like(truth)),("sensitivity",truth)):

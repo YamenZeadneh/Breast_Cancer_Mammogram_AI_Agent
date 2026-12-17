@@ -246,3 +246,106 @@ The six-score classifier missed 174 of 244 malignant images. Always predicting n
 Sawyer-Lee, R., Gimenez, F., Hoogi, A., & Rubin, D. (2016). [CBIS-DDSM](https://doi.org/10.7937/K9/TCIA.2016.7O02S9CY). The Cancer Imaging Archive. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Changes include patient grouping, resizing, contrast processing, binary ROI conversion and verified mask alignment where available. See the [source collection](https://www.cancerimagingarchive.net/collection/cbis-ddsm/) and [dataset paper](https://doi.org/10.1038/sdata.2017.177).
 
 The bundled DINOv2 ViT-S/14 weights are from [Meta AI](https://github.com/facebookresearch/dinov2) under the [Apache 2.0 license](.torch/hub/checkpoints/DINOv2-LICENSE.txt).
+
+## Paired CBIS experiment
+
+Run `bash Model_Preparation.sh --predict 12 --profile paired` or `bash Model_Preparation.sh --evaluate --profile paired`. The local checkpoint uses both ViT backbones. Reproduction requires the cached blend features and blend checkpoint. Run `python "python files/paired_trial.py"` after the blend training script. It imports cohort ordering from `kernel_trial.py`.
+
+The new heads use the mean feature vector of the original and horizontally mirrored input before standardization. We compared three stacking penalties and four blend proportions using patient-grouped development scores. The selected model used only the paired heads and penalty 0.04. Threshold and configuration selection both reuse these development scores.
+
+On the original 593 CBIS test rows, paired classified 446 correctly and detected 204 of 244 malignant rows. Accuracy was 75.21%, sensitivity 83.61%, specificity 69.34% and ROC AUC 0.825. The cached confusion matrix was [[242,107],[40,204]]. Against blend, paired bootstrap 95% intervals were -0.51 to +3.64 percentage points for accuracy and +0.78 to +6.64 for sensitivity. Repeated test comparisons and model selection limit interpretation. Hybrid remains the default.
+
+On the previously examined additional 87 images, paired achieved 67/87 correct (77.01%), 32/40 sensitivity (80%) and AUC 0.903. Blend achieved 68/87 and 34/40. The joint improvement did not replicate. These images were scored directly with the frozen threshold.
+
+## Separate CMMD experiment
+
+Cui C, Li L, Cai H, Fan Z, Zhang L, Dan T, Li J, Wang J (2021). [The Chinese Mammography Database (CMMD)](https://doi.org/10.7937/tcia.eqde-4b16). The Cancer Imaging Archive, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Local changes include matching side-specific clinical records, resizing, contrast processing, duplicate exclusion and patient partitioning. See the [source and duplicate notices](https://www.cancerimagingarchive.net/collection/cmmd/).
+
+Install `requests` and the project dependencies. Run each command from the project root. Archives and derived artifacts stay under the ignored `Datasets/CMMD` directory.
+
+```bash
+python Datasets/Sources/cmmd.py
+python Datasets/Sources/cmmd_prepare.py
+python "python files/cmmd_features.py"
+python "python files/cmmd_fit.py"
+```
+
+The source has 5,202 DICOMs in 1,775 patient series. We verified archive contents and identifiers and kept the original archives. Side-specific labels were available for 3,744 images covering 1,872 breasts. Unmatched sides were left unlabeled. Four patients with duplicate images were excluded from analysis before splitting. We restricted the first experiment to D1 to avoid a near-single-class D2 cohort. The benchmark includes 2,206 image rows. A fixed hash ordering selects every fifth patient for test. Neither CBIS checkpoints nor the primary CBIS dataset are updated by these commands.
+
+### CMMD D1 results
+
+The 1,764 development views were used to fit ten equally weighted ridge heads on frozen Hybrid features. Patient-grouped out-of-fold predictions determined the cutoff. Run `python "python files/cmmd_fit.py" --evaluate` to reuse the local D1 checkpoint and cache. This command compares both checkpoints on the same 442 images from 221 breasts in 205 test patients.
+
+| Model | Accuracy | Sensitivity | Specificity | False positives | ROC AUC |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CBIS Hybrid transferred directly | 56.11% | 38.32% | 72.81% | 62 | 0.637 |
+| D1 refit | 64.71% | 70.09% | 59.65% | 92 | 0.693 |
+
+Both views of each breast share one label and prediction. D1 refitting detected 75 of 107 malignant breasts versus 41 before refitting, with 46 versus 31 false positives. The D1 checkpoint stays separate. These results cannot be compared directly with accuracy on the CBIS test set.
+
+## Combined CBIS-DDSM and CMMD training
+
+The optional `merged` profile fits one image-only classifier across both datasets. It combines shared ridge heads and a multi-task branch with shared and collection-specific coefficients. An image-only ridge classifier routes the breast to a CBIS or CMMD normalization and score offset. The final decision compares the combined margin with zero. These margins are not calibrated probabilities. All images from a patient stay in the same partition. The source identifier is used to build folds, supervise the routing head, assign weights during training and report subgroup metrics. A prediction requires only the processed images of one breast.
+
+| Source | Development patients | Development images | Test patients | Test images |
+| --- | ---: | ---: | ---: | ---: |
+| CBIS-DDSM | 1,217 | 2,394 | 317 | 593 |
+| CMMD D1 | 818 | 1,764 | 205 | 442 |
+| CMMD D2 | 598 | 1,224 | 150 | 304 |
+| Total | 2,633 | 5,382 | 672 | 1,339 |
+
+The manifest in `processed Dataset/feature_cache/merged/manifest.json` links the existing PNGs without moving or duplicating them. CBIS preserves its assigned test set and uses training plus former validation patients for development. The separate 32-patient CBIS cohort stays outside this fit. Both CMMD subsets use only sides with a matching label. Patients with duplicate PNGs were excluded before taking every fifth patient in a deterministic hash ordering within each subset for testing. Patient IDs are source-specific. Hash checks can detect identical images but cannot prove person-level independence between collections.
+
+### Training and evaluation
+
+The simple pooling baseline averages ridge heads trained on both datasets with equal row weights. Alternative heads subtract the development-fold mean label within each subgroup and give D2 rows one quarter weight. D2 is almost entirely malignant. The experiments compare paired feature averages and separately encoded orientations. The stacker uses development predictions from five folds grouped by patient. The operating point rewards accuracy and sensitivity and imposes development specificity floors on CBIS and D1. The model comparison uses development scores for selection, so these scores are exploratory. The test data have been reused across project iterations.
+
+```bash
+bash Model_Preparation.sh --evaluate --profile merged
+bash Model_Preparation.sh --predict 12 --profile merged
+python "python files/evaluate_merged.py"
+python "python files/verify_merged.py" --hash
+```
+
+The evaluation command uses cached features. Prediction reads PNGs directly. Numeric IDs refer to CBIS. For CMMD, provide a matching identifier and side in the form `CMMD/D1-NNNN/L` or `CMMD/D2-NNNN/R`. Direct paths must belong to the same patient and side. The comparison script also scores the simple pool and a reference that uses Paired for CBIS and the original D1 checkpoint for CMMD. The latter is a comparison of two separate models, not a single deployable score. Its overall AUC is omitted.
+
+### Rebuild from existing local features
+
+Prepare the CBIS blend features and both CMMD source indexes first. The following commands recreate the local joint model. The merged fusion checkpoint is included. Image caches, other experimental checkpoints and the ViT-B backbone are local. Download the ViT-B weights linked above for prediction. Existing checkpoints under the same experimental names are overwritten.
+
+```bash
+python "python files/cmmd_features.py"
+python "python files/cmmd_features.py" --d2
+python "python files/cmmd_features.py" --extra
+python "python files/cmmd_features.py" --d2 --extra
+python "python files/merged_data.py" --cache
+python "python files/merged_data.py" --cache --extra
+python "python files/train_merged.py" pool joint full
+python "python files/merged_views.py"
+python "python files/merged_views.py" --extra
+python "python files/select_merged.py" --full --diverse --freeze
+python "python files/merged_adapt.py"
+python "python files/fuse_merged.py"
+```
+
+### Combined evaluation
+
+The final profile reads `processed Dataset/merged_fused_candidate.pth`. The adaptive branch estimates feature statistics for each collection within each training fold. Its ridge kernel gives half the similarity weight to shared features and half to features from the same collection. D2 rows receive 0.35 weight in that branch. The shared branch uses 0.25 for D2 in its adjusted heads and stacker. Both use the same frozen encoders. The fusion step selects weights and offsets separately for each collection using development predictions, with sensitivity and specificity floors for CBIS and D1. The direct prediction threshold of zero applies after these offsets. The source classifier was trained only on these two datasets. Its routing on an unknown collection is unvalidated.
+
+| Model on 1,339 test rows | Correct | Sensitivity | Specificity | False positives |
+| --- | ---: | ---: | ---: | ---: |
+| Simple pooling | 970 (72.44%) | 543/758 (71.64%) | 73.49% | 154 |
+| Separate Paired and D1 | 966 (72.14%) | 586/758 (77.31%) | 65.40% | 201 |
+| First shared stack | 958 (71.55%) | 610/758 (80.47%) | 59.90% | 233 |
+| Merged fusion | 969 (72.37%) | 608/758 (80.21%) | 62.13% | 220 |
+
+| Test subset | Separate accuracy | Merged accuracy | Separate sensitivity | Merged sensitivity |
+| --- | ---: | ---: | ---: | ---: |
+| CBIS | 75.21% | 74.03% | 83.61% | 83.61% |
+| CMMD D1 | 64.71% | 64.25% | 70.09% | 74.77% |
+| CMMD D2 | 76.97% | 80.92% | 77.33% | 81.33% |
+| CMMD combined | 69.71% | 71.05% | 74.32% | 78.60% |
+
+The gain over separate models was three additional correct image rows, with 22 additional true positives and 19 additional false positives. The accuracy gain was concentrated in D2, which had only four nonmalignant test rows. The paired patient bootstrap with 5,000 draws gave 95% intervals of -1.66 to +2.19 percentage points for accuracy change and +0.66 to +5.38 for sensitivity change against the separate models. These intervals omit repeated model comparisons. After observing the first shared stack's results, we explored an adaptive model and selected its settings from development predictions. The test comparison is exploratory. Simple pooling had one more correct row than the fusion but missed 65 additional malignant rows.
+
+On the separate, previously examined 87-image CBIS subset, the merged model detected 34/40 positives and classified 67/87 rows correctly, versus 32/40 and 67/87 for Paired. The main test report used saved features. Direct PNG checks reproduced the decisions for one breast from each of CBIS, D1 and D2. All 6,721 PNG hashes were checked. Use `python "python files/check_additional.py" --model merged_fused_candidate.pth` for the separate cohort.

@@ -10,7 +10,7 @@ from train_malignancy import targets,report
 
 
 def checkpoint(profile):
-    return {"hybrid":vc.PATH,"blend":mf.OUT/"blend_candidate.pth"}[profile]
+    return {"merged":mf.OUT/"merged_fused_candidate.pth","paired":mf.OUT/"paired_candidate.pth","hybrid":vc.PATH,"blend":mf.OUT/"blend_candidate.pth"}[profile]
 
 
 class Predictor:
@@ -26,7 +26,7 @@ class Predictor:
             if hashlib.sha256(vit.BIG.read_bytes()).hexdigest()!=self.state["big_sha256"]:
                 raise ValueError("Unexpected ViT-B weights")
             self.big=vit.load(self.device,True)
-        self.sources=sorted({m["source"] for m in self.state["models"]})
+        self.sources=sorted(vc.sources(self.state))
 
     @torch.inference_mode()
     def features(self,paths):
