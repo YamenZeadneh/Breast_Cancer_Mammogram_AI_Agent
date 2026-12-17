@@ -1,37 +1,169 @@
 # Mammogram analysis with CBIS-DDSM
 
-This research project classifies breast density, annotated findings and malignancy in individual mammograms. The cohort contains annotated cases. These results do not establish performance in screening or clinical care.
+[دليل المناقشة بالعربية](README_AR.md) · [Run](#run) · [Data contract](#data-contract) · [Model design](#model-design) · [Results](#results) · [Reproduction](#reproduction) · [Earlier experiments](#earlier-malignancy-results)
 
-## Pipeline
+This repository studies binary malignancy classification in annotated mammograms. The default **hybrid** model and experimental **blend** model produce a shared score for the supplied views of one breast. The main evaluation compares that score with each image's pathology label. The data consist of annotated cases, so these measurements cannot establish performance in screening or clinical care.
+
+## Run
+
+Run from the repository root in Bash. On Windows, PowerShell can launch the Bash wrapper. The local evaluation used Python 3.15.2, PyTorch 2.14.1+cu130, TorchVision 0.29.1+cu130 and an RTX 3050. These versions describe the measured environment. The requirements file does not pin a reproducible environment.
+
+Install compatible PyTorch and TorchVision builds for your system, then install the remaining dependencies in the same environment.
+
+```bash
+python -m pip install -r requirements.txt
+bash Model_Preparation.sh --processed --check
+bash Model_Preparation.sh --predict 12
+bash Model_Preparation.sh --evaluate
+```
+
+For prediction alone, the full dataset check is optional. The wrapper forwards arguments to `python files/computer_vision.py`. Add `--cpu` to inference commands to run without CUDA. Set `PYTHON_BIN` to select a specific interpreter.
+
+| Task | Inputs | Effect |
+| --- | --- | --- |
+| `--predict 12` | Image index, matching PNGs, checkpoint and backbone weights | Resolves IDs 12 and 13, then reports one score, threshold and decision |
+| `--predict PATH1 PATH2` | Processed PNGs of one breast, checkpoint and backbone weights | Uses exactly the supplied views without a label table |
+| `--evaluate` | Matching processed snapshot, labels, saved weights | Runs inference on the 593 test rows and reports the confusion matrix |
+| `--processed` alone | Processed data and training dependencies | Retrains the earlier CV and ML pipeline and can replace its checkpoints |
+
+```bash
+bash Model_Preparation.sh --predict "processed Dataset/Images/R-CC/12.png" "processed Dataset/Images/R-MLO/13.png"
+bash Model_Preparation.sh --predict 12 --profile blend
+bash Model_Preparation.sh --evaluate --profile blend
+```
+
+Use processed 16-bit grayscale PNGs with the same preprocessing as the training set. In path mode, the caller must verify patient identity and side. An arbitrary screenshot or an 8-bit preview changes the intensity scale. In ID mode, the code groups available views by patient and side and checks partition consistency. A positive decision means the score meets or exceeds the profile's threshold. Raw scores are uncalibrated and cannot be interpreted as individual risk percentages.
+
+## Data contract
+
+| Partition | Patients | Image rows | Role in hybrid and blend |
+| --- | ---: | ---: | --- |
+| Training | 1,093 | 2,154 | Five preassigned patient folds |
+| Validation | 124 | 240 | Added to development with deterministic patient folds |
+| Test | 317 | 593 | Excluded from fitting, reused for model comparisons |
+| Total | 1,534 | 2,987 | Repository-specific split |
+
+All views of a patient stay in one partition. The 1,217 development patients contribute 2,394 rows. The original validation partition no longer provides an independent estimate after refitting. The test set contains 589 distinct processed PNGs across 593 rows. Main results give each row equal weight. Repeated views from a patient are correlated.
+
+| File | Responsibility |
+| --- | --- |
+| `Datasets/Input.csv` and `Output.csv` | Source image status, metadata and pathology records |
+| `processed Dataset/cv_input.csv` | Image ID, patient, view, split, fold, source and processed paths, original dimensions and DICOM checksum |
+| `processed Dataset/cv_output.csv` | Density, lesion counts and annotations including mask references and boxes |
+| `processed Dataset/Images/` | PNGs grouped by view with JSON verification receipts |
+| `processed Dataset/Heatmap/` | Source ROI masks used for annotation work. Seven images with unreliable alignment have classification labels only |
+| `processed Dataset/processed_output.csv` | Binary malignancy target and pathology list. Target lookup checks patient and view against the ID |
+| `processed Dataset/feature_cache/` | Regenerable tensors for training and cached comparisons |
+
+The positive class indicates at least one malignant pathology entry for the image. Neither ROI masks nor pathology labels supply features to hybrid or blend. Source masks describe annotated lesions. They are not model-generated explanations. See [dataset operations](Datasets/README.md) for the downloader and source checks.
+
+### From DICOM to model input
+
+1. [cbis_pipeline.py](python%20files/cbis_pipeline.py) checks the source dimensions and grayscale interpretation. It downsizes proportionally with Lanczos to fit within 1024 × 1024 for this snapshot and reverses MONOCHROME1 intensity order.
+2. [image_processing.py](python%20files/image_processing.py) normalizes the intensity range, adjusts midtones using the 5th, 50th and 99.5th percentiles, then enhances local detail. It maps 12 significant bits across a 16-bit PNG range.
+3. [predict_breast.py](python%20files/predict_breast.py) resolves the requested views. [hybrid.py](python%20files/hybrid.py) verifies backbone hashes and extracts features directly from the PNGs.
+
+## Model design
 
 ```mermaid
 flowchart TD
-    A["Processed mammograms"] --> B["EfficientNet-B0 + DINOv2 ViT-S/14"]
-    B --> C["Original and mirrored views<br/>Multiple image sizes"]
-    C --> D["Pool views of the same breast"]
-    D --> E["Ten ridge heads + weighted score"]
-    E --> F["hybrid.pth"]
-    A --> G["CV model + out-of-fold scores"]
-    G --> H["ML.pth · baseline"]
-    style A fill:#fff2cc,stroke:#d6b656,color:#000
-    style F fill:#d9ead3,stroke:#6aa84f,color:#000
-    style H fill:#ffe6cc,stroke:#ff9900,color:#000
+    A["Processed views of one breast"] --> B["EfficientNet-B0 + ViT-S/14"]
+    A --> C["Detail-enhanced ViT-S/14 + ViT-B/14"]
+    B --> D["Reference model · 10 ridge heads"]
+    B --> E["Enriched model · 22 ridge heads"]
+    C --> E
+    D --> F["Hybrid threshold"]
+    D --> G["Mean of two scores"]
+    E --> G
+    G --> H["Blend threshold"]
 ```
 
-## Hybrid malignancy classifier
+### Frozen feature extractors
 
-The default for `--predict` and `--evaluate` is **hybrid**. It combines frozen EfficientNet-B0 and [DINOv2 ViT-S/14 weights](https://dl.fbaipublicfiles.com/dinov2/dinov2_vits14/dinov2_vits14_pretrain.pth). It uses only processed views of the same breast at inference. Ten linear ridge heads use 2,394 development images. Their nonnegative score weights and a single operating threshold come from patient-grouped development predictions. The test set was reused across experiments. These comparisons are exploratory.
+Sizes below are height × width. Each representation uses original and horizontally mirrored input. Mirroring creates another representation of the same image and does not increase the patient count.
 
-| Profile | Correct / 593 | Detected / 244 | Accuracy | Sensitivity | Specificity | ROC AUC |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| hybrid | 436 | 192 | 73.5% | 78.7% | 69.9% | 0.812 |
-| balanced | 430 | 173 | 72.5% | 70.9% | 73.6% | 0.785 |
-| sensitivity | 424 | 181 | 71.5% | 74.2% | 69.6% | 0.787 |
-| equal-cost | 433 | 161 | 73.0% | 66.0% | 77.9% | 0.787 |
+| Extractor | Input | Heads |
+| --- | --- | ---: |
+| EfficientNet-B0 | Padded 1024 × 1024 and unpadded 768 × 384 | 4 |
+| DINOv2 ViT-S/14 | 728 × 364 | 6 |
+| Detail-enhanced ViT-S/14 | 840 × 420 | 6 additional |
+| DINOv2 ViT-B/14 | 840 × 420 | 6 additional |
 
-The hybrid model missed 52 malignant images and produced 105 false positives. Against balanced, paired 95% bootstrap intervals across 317 patients span −3.35 to +5.22 percentage points for accuracy and +1.70 to +14.01 points for sensitivity. The observed accuracy gain may reflect sampling noise. Independent validation is needed.
+EfficientNet concatenates channel-wise spatial means, standard deviations and maxima into 3,840 values per representation. [vit_features.py](python%20files/vit_features.py) collects transformer outputs after blocks 6, 9 and 12. Each block contributes a class token and the mean, standard deviation and maximum of patch tokens. Three heads per orientation use the complete descriptor, patch summaries alone and class tokens alone. The detail branch constructs three channels from rescaled intensity and local residuals using 41 × 41 and 9 × 9 averaging windows.
 
-Run `bash Model_Preparation.sh --evaluate` to score test PNGs directly. The separate command `python "python files/vit_candidate.py"` rebuilds the hybrid checkpoint and feature caches. Use `python "python files/compare_vit.py"` after that to reproduce the paired comparison. Keep the DINOv2 weights in `.torch/hub/checkpoints/dinov2_vits14_pretrain.pth` (SHA256 b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9). The original four-stage training command still builds the earlier baseline and balanced heads separately.
+### Fitting and threshold selection
+
+1. [vit_candidate.py](python%20files/vit_candidate.py) assigns validation patients to folds using the SHA-256 digest of their patient ID modulo five. Existing training fold IDs are preserved.
+2. Each fold fits feature means and standard deviations on its training rows. Standardized features are clipped to ±5, L2-normalized, averaged within patient, side and partition, then normalized again and scaled by the square root of feature dimension.
+3. [breast_ensemble.py](python%20files/breast_ensemble.py) fits ridge regression to centered binary labels. Each held-out fold receives scores from heads fitted on the other four folds. Final heads use all development rows.
+4. A second ridge fit combines out-of-fold scores. Negative coefficients are clipped to zero. The stacker excludes the scored fold when forming development scores, but shares first-stage predictions across fits. This is not fully nested cross-validation.
+5. Hybrid maximizes `min(accuracy, sensitivity) + 0.1 × accuracy` over 161 development score quantiles from 0.25 through 0.65. Blend averages the reference and enriched scores. The saved blend folds shared weights into 22 heads. It requires positive gains in both development metrics over the reference and maximizes their product. Training stops if no threshold meets both conditions.
+
+| Profile | Checkpoint under `processed Dataset/` | Saved threshold, rounded |
+| --- | --- | ---: |
+| Default hybrid | `hybrid.pth` | 0.011491 |
+| Experimental blend | `blend_candidate.pth` | −0.011299 |
+
+The implementation uses full precision from each checkpoint. Rebuilding may shift the cutoffs. Development scores also drive threshold selection, so they are optimistic estimates.
+
+## Results
+
+| Model on original test | TN | FP | FN | TP | Accuracy | Sensitivity | Specificity | ROC AUC |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Hybrid | 244 | 105 | 52 | 192 | 73.52% | 78.69% | 69.91% | 0.812 |
+| Blend | 241 | 108 | 48 | 196 | 73.69% | 80.33% | 69.05% | 0.816 |
+
+Accuracy counts all correct decisions divided by 593. Sensitivity divides true positives by 244 malignant rows. Specificity divides true negatives by 349 nonmalignant rows. ROC AUC measures ranking across thresholds, counting tied positive-negative pairs as half a win.
+
+Blend detected four more malignant rows and produced three more false positives, a net gain of one correct decision. Its direct PNG evaluation matched the cached confusion matrix. Several candidates were compared on this split. For fixed predictions, 10,000 paired patient bootstrap draws gave 95% intervals of −2.01 to +2.37 percentage points for accuracy change and −1.29 to +4.76 for sensitivity change. Both include zero and omit model selection uncertainty. Hybrid remains the default.
+
+### Additional same-source evaluation
+
+After freezing the blend, we scored 32 previously unused CBIS-DDSM patients. The additional set is separate from the main split. [check_additional.py](python%20files/check_additional.py) checks patient IDs and image hashes against the main cohort, groups 116 records by PNG digest and merges pathology entries for identical images. A single malignant entry makes the image positive.
+
+| Unit | Model | Correct | Malignant detected | False positives | ROC AUC |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Unique image | Hybrid | 66/87 (75.86%) | 32/40 (80%) | 13 | 0.873 |
+| Unique image | Blend | 68/87 (78.16%) | 34/40 (85%) | 13 | 0.884 |
+| Breast | Hybrid | 34/47 (72.34%) | 16/20 (80%) | 9 | 0.846 |
+| Breast | Blend | 35/47 (74.47%) | 17/20 (85%) | 9 | 0.861 |
+
+Breast-level evaluation groups by patient and side, uses the maximum binary label and averages scores. These are separate denominators. The sample is small and comes from the same collection. A stronger next evaluation would lock the checkpoint and threshold before testing at a different site.
+
+## Reproduction
+
+The standard four-stage command builds the earlier CV and ML models. To rebuild hybrid and blend, use the scripts below in order. These commands replace the corresponding local checkpoints. Preserve any checkpoint needed for an exact historical comparison.
+
+- Hybrid needs the bundled ImageNet backbone and [ViT-S/14](https://dl.fbaipublicfiles.com/dinov2/dinov2_vits14/dinov2_vits14_pretrain.pth) in `.torch/hub/checkpoints/`. The ViT-S SHA-256 is `b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9`.
+- Blend additionally needs [ViT-B/14](https://dl.fbaipublicfiles.com/dinov2/dinov2_vitb14/dinov2_vitb14_pretrain.pth) in that directory. The expected SHA-256 is `0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73`. This large backbone, the experimental checkpoint, additional images and caches stay local.
+
+```bash
+python "python files/vit_candidate.py"
+python "python files/train_blend.py"
+python "python files/compare_blend.py"
+```
+
+The comparison uses cached features for the matching snapshot. For a direct check use the evaluation commands above. If a hash or snapshot check fails, verify the images, JSON receipts, tables and matching weights before regenerating features. Do not mix checkpoints and caches from different snapshots.
+
+With the local source metadata available, the first command below downloads and processes the additional cases. Skip it when the verified additional set is already present.
+
+```bash
+python Datasets/Sources/additional_test.py
+python "python files/check_additional.py" --model hybrid.pth
+python "python files/check_additional.py" --model blend_candidate.pth
+```
+
+### Earlier pipeline
+
+```bash
+bash Model_Preparation.sh --check-tables
+bash Model_Preparation.sh --only ml --check
+bash Model_Preparation.sh --only ml
+python "python files/breast_ensemble.py" --evaluate
+python "python files/audit_malignancy.py"
+```
+
+The ML stage refits the baseline and balanced heads. The baseline uses out-of-fold CV predictions for ML training. The audit checks partition overlap, downweights duplicate images and bootstraps patients. The full source pipeline supports `--delete-originals` for verified conversions. This deletes source DICOMs. Keep PNG receipts and use the processed mode when originals have been released.
 
 ## Earlier malignancy results
 
@@ -79,7 +211,7 @@ bash Model_Preparation.sh --evaluate --profile equal-cost
 python "python files/compare_profiles.py"
 ```
 
-Run the standard evaluation first to populate the feature cache. To regenerate only the optional checkpoint, run `python "python files/refit_development.py"`. The ordinary ML stage leaves this separate checkpoint unchanged.
+Run the balanced evaluation above first to populate its feature cache. To regenerate only the optional checkpoint, run `python "python files/refit_development.py"`. The ordinary ML stage leaves this separate checkpoint unchanged.
 
 ### Other research trials
 
@@ -108,48 +240,6 @@ The patient-grouped subset has 2,987 images from 1,534 patients. Training uses 2
 | Malignant | 174 | 70 |
 
 The six-score classifier missed 174 of 244 malignant images. Always predicting nonmalignant would achieve 58.9% accuracy. The baseline took 48 min 23 s on an RTX 3050 including preprocessing. CV selected epoch 6 and ML selected epoch 11.
-
-## Run
-
-Install matching PyTorch and TorchVision builds and the dependencies in requirements.txt. Run from the project root. Use the Python interpreter that has those dependencies installed.
-
-### Quick start with processed images
-
-| Goal | Command | Writes model weights |
-| --- | --- | --- |
-| Score image 12 and its matching views | `bash Model_Preparation.sh --predict 12` | No |
-| Evaluate the saved ensemble | `bash Model_Preparation.sh --evaluate` | No |
-| Check processed files before training | `bash Model_Preparation.sh --processed --check` | No |
-| Retrain from existing PNGs | `bash Model_Preparation.sh --processed` | Yes |
-
-The terminal shows the selected device, inputs, decision score and threshold. Evaluation shows validation and test metrics with the test confusion matrix. The hybrid evaluation reads PNGs directly. Training prints one summary per fold. Add `--cpu` to run without CUDA.
-
-ID mode looks up the patient and side in `processed Dataset/cv_input.csv`. ID 12 selects the right CC and MLO views numbered 12 and 13. To supply your own processed grayscale PNGs from **one breast of one patient**, pass paths directly. This mode needs neither labels nor DICOMs.
-
-```bash
-bash Model_Preparation.sh --predict "processed Dataset/Images/R-CC/12.png" "processed Dataset/Images/R-MLO/13.png"
-```
-
-The model predicts malignant when its score meets or exceeds the saved threshold. The score is uncalibrated and should never be read as a percentage risk.
-
-### Reproduce the previous balanced evaluation
-
-```bash
-python "python files/breast_ensemble.py" --evaluate
-python "python files/audit_malignancy.py"
-```
-
-The first command rebuilds the local feature cache on demand. The second checks for split overlap, downweights duplicate images and bootstraps patients. Hardware and floating-point precision can cause small score differences.
-
-### Train on Windows
-
-```bash
-bash Model_Preparation.sh --check-tables
-bash Model_Preparation.sh --only ml --check
-bash Model_Preparation.sh --only ml
-```
-
-The last command refits the baseline and the ensemble, replacing both heads. Use --from cv to retrain the earlier stages too. [Dataset instructions](Datasets/README.md) describe the tables and masks. Original DICOMs and scratch feature caches are excluded. The ImageNet backbone is bundled in .torch/hub/checkpoints. The full pipeline supports --delete-originals for verified conversions. Keep the PNG receipts if you release a DICOM.
 
 ## Data attribution
 

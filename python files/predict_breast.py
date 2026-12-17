@@ -17,9 +17,9 @@ def score(paths,cpu=False,profile="hybrid"):
         raise ValueError("Provide distinct views of one breast.")
     if len({p.parent.name[0] for p in paths if p.parent.name in mf.cv.VIEWS})>1:
         raise ValueError("Do not mix left and right breasts.")
-    if profile=="hybrid":
-        from hybrid import Predictor
-        return Predictor(cpu).predict(paths)
+    if profile in ("hybrid","blend"):
+        from hybrid import Predictor,checkpoint
+        return Predictor(cpu,checkpoint(profile)).predict(paths)
     state=refit.checkpoint(profile)
     digest=hashlib.sha256(mf.PRETRAINED.read_bytes()).hexdigest()
     if any(m["weights"]!=digest for m in state["models"]):
@@ -70,7 +70,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("inputs",nargs="+",metavar="ID_OR_PNG")
     p.add_argument("--cpu",action="store_true")
-    p.add_argument("--profile",choices=["hybrid","balanced","sensitivity","equal-cost"],default="hybrid")
+    p.add_argument("--profile",choices=["blend","hybrid","balanced","sensitivity","equal-cost"],default="hybrid")
     args=p.parse_args()
     try:
         run(args.inputs,args.cpu,args.profile)

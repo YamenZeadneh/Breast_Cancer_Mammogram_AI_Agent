@@ -251,3 +251,6 @@ torchinductor_yamin/
 /.torch/hub/checkpoints/convnext_tiny-*.pth
 /.torch/hub/checkpoints/densenet121-*.pth
 /processed Dataset/*_candidate.pth
+/.torch/hub/checkpoints/dinov2_vitb14_pretrain.pth
+/processed Dataset/additional_test/
+/processed Dataset/hybrid_plus.pth

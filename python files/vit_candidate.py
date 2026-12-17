@@ -12,15 +12,15 @@ PATH=mf.OUT/"hybrid.pth"
 
 def data(rows,name):
     key=mf.fingerprint(rows)
-    if name.startswith("vit"):
+    if name.startswith(("vit","big","detail")):
         obj=torch.load(mf.CACHE/f"{name}_{key[:12]}.pt",weights_only=True,map_location="cpu")
-        if obj["key"]!=key or obj["weights"]!=hashlib.sha256(vit.WEIGHT.read_bytes()).hexdigest():
+        if obj["key"]!=key or obj["weights"]!=hashlib.sha256((vit.BIG if name.startswith("big") else vit.WEIGHT).read_bytes()).hexdigest():
             raise ValueError("Feature mismatch")
         return obj["features"]
     return load_features(name,rows,key)[0]
 
 
-def fit(rows,names):
+def fit(rows,names,robust=False,baseline=None,blend=False):
     order=[i for role in ("training","validation") for i,r in enumerate(rows) if r["split"]==role]
     records=[rows[i] for i in order]
     y=np.r_[targets(rows,"training"),targets(rows,"validation")]
@@ -29,7 +29,7 @@ def fit(rows,names):
     models=[]
     for name in names:
         x=data(rows,name)[order]
-        for part in (["all","pool","cls"] if name.startswith("vit") else ["all"]):
+        for part in (["all","pool","cls"] if name.startswith(("vit","big","detail")) else ["all"]):
             a=select(x,part)
             held=np.zeros(len(y))
             for k in range(6):
@@ -47,6 +47,17 @@ def fit(rows,names):
     for k in range(5):
         scores[folds==k]=z[folds==k]@stack(folds!=k)
     weights=stack(folds!=5)
+    if blend:
+        # Equal vote for the reference learner and the enriched learner.
+        old=np.array([not m["source"].startswith(("detail","big")) for m in models])
+        def reference(ix):
+            a=z[ix][:,old]
+            return np.maximum(0,np.linalg.solve(a.T@a+np.eye(old.sum())*len(y)*.01,a.T@(y[ix]-y[ix].mean())))
+        scores*=.5
+        for k in range(5):
+            scores[folds==k]+=.5*(z[folds==k][:,old]@reference(folds!=k))
+        weights*=.5
+        weights[old]+=.5*reference(folds!=5)
     print("weights",weights)
     for m,w in zip(models,weights):
         m["coef"]*=float(w)
@@ -55,6 +66,35 @@ def fit(rows,names):
         p=scores>=t
         return min((p==y).mean(),p[y==1].mean())+.1*(p==y).mean()
     cut=float(max(cuts,key=utility))
+    if robust:
+        # Pick a stable cutoff with at least the baseline's OOF recall.
+        held_cuts=[]
+        for k in range(5):
+            ix=folds!=k
+            def objective(t):
+                pos=scores[ix]>=t
+                acc=(pos==y[ix]).mean()
+                sensitivity=pos[y[ix]==1].mean()
+                return (sensitivity>=.805,acc-.12*abs(sensitivity-acc))
+            held_cuts.append(float(max(cuts,key=objective)))
+        cut=float(np.median(held_cuts))
+        for k in range(5):
+            ix=folds==k
+            r=report(y[ix],scores[ix],cut)
+            print("Fold",k+1,"accuracy",round(r["accuracy"],4),"sensitivity",round(r["sensitivity"],4))
+    if baseline is not None:
+        # Only development predictions participate in the joint improvement rule.
+        if baseline["source_key"]!=mf.fingerprint(rows):
+            raise ValueError("Baseline snapshot differs")
+        ref=baseline["oof"]
+        def gain(t):
+            p=scores>=t
+            da=float((p==y).mean())-ref["accuracy"]
+            ds=float(p[y==1].mean())-ref["sensitivity"]
+            return (da>0 and ds>0, max(da,0)*max(ds,0), min(da,ds))
+        cut=float(max(np.unique(scores),key=gain))
+        if not gain(cut)[0]:
+            raise ValueError("No joint improvement on development folds")
     metrics=report(y,scores,cut)
     print("OOF",metrics,cut)
     return dict(architecture="hybrid_v1",vit_sha256=hashlib.sha256(vit.WEIGHT.read_bytes()).hexdigest(),efficientnet_sha256=hashlib.sha256(mf.PRETRAINED.read_bytes()).hexdigest(),models=models,threshold=cut,oof=metrics,source_key=mf.fingerprint(rows),research_only=True)
@@ -62,7 +102,7 @@ def fit(rows,names):
 
 def select(x,part):
     if part=="all":return x
-    z=x.reshape(len(x),3,4,384)
+    z=x.reshape(len(x),3,4,-1)
     return (z[:,:,0] if part=="cls" else z[:,:,1:]).flatten(1)
 
 
