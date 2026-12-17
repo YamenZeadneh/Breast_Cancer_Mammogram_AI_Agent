@@ -107,7 +107,9 @@ def select(x,part):
 
 
 def sources(state):
-    return {name for m in state["models"] for name in m["source"].split("+")}
+    heads=list(state["models"])
+    for branch in state.get("local",[]):heads.extend(branch["models"])
+    return {name for m in heads for name in m["source"].split("+")}
 
 
 def score(rows,state,raw):
@@ -137,6 +139,16 @@ def score(rows,state,raw):
             for c,(u,v,t) in enumerate(state["fusion"]):
                 mask=cbis==bool(c)
                 result[mask]=u*result[mask]+v*common[mask]-t
+        for c,branch in enumerate(state.get("local",[])):
+            mask=cbis==bool(c)
+            if not mask.any():continue
+            from source_heads import representation
+            subset=[r for r,b in zip(rows,mask) if b]
+            result[mask]=result[mask]*branch["scale"]-branch["cut"]
+            for m in branch["models"]:
+                x=representation(raw[m["source"]][mask],subset,m["part"])
+                values=be.transform(x,subset,"normalized",m["mean"],m["std"])
+                result[mask]+=(values@m["coef"]).numpy()
         return result
     return sum(be.transform(select(raw[m["source"]],m["part"]),rows,"normalized",m["mean"],m["std"])@m["coef"] for m in state["models"]).numpy()
 

@@ -36,7 +36,8 @@ def evaluate(compare=False,candidate="merged_fused_candidate"):
     out={}
     decisions={}
     cuts={}
-    for label,name in [("Merged",candidate),("Simple pool","merged_pool_candidate")]:
+    primary="Enhanced" if candidate=="source_candidate" else "Merged"
+    for label,name in [(primary,candidate),("Simple pool","merged_pool_candidate")]:
         state=load(OUT/(name+".pth"))
         out[label],cuts[label]=infer(state,np.ones(len(y),dtype=bool))
         decisions[label]=out[label]>=cuts[label]
@@ -65,7 +66,7 @@ def evaluate(compare=False,candidate="merged_fused_candidate"):
         results[name]=stats
     if compare:
         for name in ("Simple pool","Separate"):
-            print("Merged minus",name,bootstrap(patient,y,decisions[name],decisions["Merged"]))
+            print(primary,"minus",name,bootstrap(patient,y,decisions[name],decisions[primary]))
     return results
 if __name__=="__main__":
     evaluate(True)

@@ -10,7 +10,7 @@ from train_malignancy import targets,report
 
 
 def checkpoint(profile):
-    return {"merged":mf.OUT/"merged_fused_candidate.pth","paired":mf.OUT/"paired_candidate.pth","hybrid":vc.PATH,"blend":mf.OUT/"blend_candidate.pth"}[profile]
+    return {"enhanced":mf.OUT/"source_candidate.pth","merged":mf.OUT/"merged_fused_candidate.pth","paired":mf.OUT/"paired_candidate.pth","hybrid":vc.PATH,"blend":mf.OUT/"blend_candidate.pth"}[profile]
 
 
 class Predictor:
@@ -35,7 +35,10 @@ class Predictor:
         out={}
         for k in self.sources:
             name,size=k.rsplit("_",1)
-            if name=="detail":
+            if name=="focus":
+                import focus_features
+                out[k]=focus_features.encode(self.vit,[focus_features.frame(p) for p in paths])
+            elif name=="detail":
                 out[k]=vit.encode(self.vit,[vit.read(p,True) for p in paths],bool(int(size)),detail=True)
             elif name=="big":
                 out[k]=vit.encode(self.big,[vit.read(p,True) for p in paths],bool(int(size)))

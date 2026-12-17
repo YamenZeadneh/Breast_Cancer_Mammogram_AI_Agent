@@ -349,3 +349,49 @@ The final profile reads `processed Dataset/merged_fused_candidate.pth`. The adap
 The gain over separate models was three additional correct image rows, with 22 additional true positives and 19 additional false positives. The accuracy gain was concentrated in D2, which had only four nonmalignant test rows. The paired patient bootstrap with 5,000 draws gave 95% intervals of -1.66 to +2.19 percentage points for accuracy change and +0.66 to +5.38 for sensitivity change against the separate models. These intervals omit repeated model comparisons. After observing the first shared stack's results, we explored an adaptive model and selected its settings from development predictions. The test comparison is exploratory. Simple pooling had one more correct row than the fusion but missed 65 additional malignant rows.
 
 On the separate, previously examined 87-image CBIS subset, the merged model detected 34/40 positives and classified 67/87 rows correctly, versus 32/40 and 67/87 for Paired. The main test report used saved features. Direct PNG checks reproduced the decisions for one breast from each of CBIS, D1 and D2. All 6,721 PNG hashes were checked. Use `python "python files/check_additional.py" --model merged_fused_candidate.pth` for the separate cohort.
+
+## Enhanced joint model with per-source checks
+
+Use the `enhanced` profile to compare the fixed joint model with collection-specific refinements. `merged` still loads the original fusion. The profile uses the same CBIS and CMMD development and test partitions as the merged experiment.
+
+```bash
+bash Model_Preparation.sh --evaluate --profile enhanced
+bash Model_Preparation.sh --predict 12 --profile enhanced
+bash Model_Preparation.sh --predict CMMD/D1-0001/R --profile enhanced
+python "python files/source_compare.py"
+python "python files/verify_enhanced.py"
+```
+
+The candidate combines the frozen merged margin with ridge heads trained within each collection. The same image-only routing classifier selects the branch at inference. On CBIS the selected branch averages original and mirrored features. On CMMD it adds descriptors from the largest connected foreground region, with contrast rescaling, and absolute differences from the mean feature vector of the same breast. The foreground heuristic uses grayscale values alone and can miss tissue. The resulting score is uncalibrated.
+
+Each collection must improve both image accuracy and sensitivity relative to the matching development predictions of Merged. The selection code rejects ties and uses a specificity floor of 53% for D1 during development. That constraint does not guarantee test specificity. All choices were fixed before evaluating this candidate. Reuse of the same test patients in previous experiments limits the strength of these comparisons.
+
+| Test source | Model | Accuracy | Sensitivity | Specificity | ROC AUC | FN | FP |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| CBIS | Merged | 439/593 (74.03%) | 204/244 (83.61%) | 67.34% | 0.823 | 40 | 114 |
+| CBIS | Enhanced | 452/593 (76.22%) | 210/244 (86.07%) | 69.34% | 0.846 | 34 | 107 |
+| CMMD | Merged | 530/746 (71.05%) | 404/514 (78.60%) | 54.31% | 0.734 | 110 | 106 |
+| CMMD | Enhanced | 542/746 (72.65%) | 428/514 (83.27%) | 49.14% | 0.750 | 86 | 118 |
+
+CMMD D1 accuracy held at 64.25% while sensitivity rose from 74.77% to 80.37%. D2 accuracy rose from 80.92% to 84.87% and sensitivity from 81.33% to 85.33%. D2 has only four negative test images. All 12 extra correct CMMD classifications came from D2. The increase of 12 false positives occurred in D1.
+
+When counting each breast once, CBIS accuracy rose from 74.78% to 76.85% and sensitivity from 83.57% to 86.43% (121/140 positives detected). On CMMD each breast has two views with matching labels. The percentages were unchanged by aggregation (214/257 positives detected). Breast labels use the maximum image label and predictions use the mean margin on that side.
+
+Paired patient bootstrap 95% intervals across 5,000 draws, in percentage points, were [-0.68, 5.16] for CBIS accuracy and [-1.53, 6.77] for CBIS sensitivity. CMMD intervals were [-1.63, 4.81] for accuracy and [1.56, 7.88] for sensitivity. Only the CMMD sensitivity interval excludes zero. New independent patients are needed to test generalization.
+
+### Rebuild the candidate
+
+Start from the local merged training caches, including the adaptive and diverse development scores and the merged fusion checkpoint. The following commands regenerate the additional features and candidate. The local checkpoint is `processed Dataset/source_candidate.pth`. The full PNG verification command above recomputes features for the 1,339 test rows.
+
+```bash
+python "python files/focus_features.py"
+python "python files/source_heads.py"
+python "python files/source_heads.py" --lam 0.2
+python "python files/source_heads.py" --lam 4.0
+python "python files/source_heads.py" --focus
+python "python files/source_select.py" --focus --multi --freeze
+```
+
+### Direct verification and additional CBIS cases
+
+Re-encoding all 1,339 test PNGs produced zero decision differences relative to the cached evaluation. The additional 87-image CBIS cohort showed a different pattern. Both profiles correctly classified 67 images. Enhanced detected 32/40 malignant images versus 34/40 for Merged, and false positives fell from 14 to 12. The joint gains did not replicate on this small previously assessed cohort. Run `python "python files/check_additional.py" --model source_candidate.pth` to reproduce this check.
