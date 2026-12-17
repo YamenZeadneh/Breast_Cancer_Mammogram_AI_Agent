@@ -6,11 +6,11 @@ This research project classifies breast density, annotated findings and malignan
 
 ```mermaid
 flowchart TD
-    A["Processed mammograms"] --> B["Frozen EfficientNet-B0"]
-    B --> C["Original and mirrored views<br/>Two image sizes"]
+    A["Processed mammograms"] --> B["EfficientNet-B0 + DINOv2 ViT-S/14"]
+    B --> C["Original and mirrored views<br/>Multiple image sizes"]
     C --> D["Pool views of the same breast"]
-    D --> E["Four ridge classifiers"]
-    E --> F["breast_ensemble.pth"]
+    D --> E["Ten ridge heads + weighted score"]
+    E --> F["hybrid.pth"]
     A --> G["CV model + out-of-fold scores"]
     G --> H["ML.pth · baseline"]
     style A fill:#fff2cc,stroke:#d6b656,color:#000
@@ -18,9 +18,24 @@ flowchart TD
     style H fill:#ffe6cc,stroke:#ff9900,color:#000
 ```
 
-## Malignancy results
+## Hybrid malignancy classifier
 
-The primary checkpoint is [breast_ensemble.pth](processed%20Dataset/breast_ensemble.pth). The model averages scores from four image representations. It uses no ROI annotations or pathology as inputs at inference. It pools all available views from the same patient and side, so a score can depend on more than one view. Metrics below count individual image labels. They do not describe patient-level outcomes.
+The default for `--predict` and `--evaluate` is **hybrid**. It combines frozen EfficientNet-B0 and [DINOv2 ViT-S/14 weights](https://dl.fbaipublicfiles.com/dinov2/dinov2_vits14/dinov2_vits14_pretrain.pth). It uses only processed views of the same breast at inference. Ten linear ridge heads use 2,394 development images. Their nonnegative score weights and a single operating threshold come from patient-grouped development predictions. The test set was reused across experiments. These comparisons are exploratory.
+
+| Profile | Correct / 593 | Detected / 244 | Accuracy | Sensitivity | Specificity | ROC AUC |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| hybrid | 436 | 192 | 73.5% | 78.7% | 69.9% | 0.812 |
+| balanced | 430 | 173 | 72.5% | 70.9% | 73.6% | 0.785 |
+| sensitivity | 424 | 181 | 71.5% | 74.2% | 69.6% | 0.787 |
+| equal-cost | 433 | 161 | 73.0% | 66.0% | 77.9% | 0.787 |
+
+The hybrid model missed 52 malignant images and produced 105 false positives. Against balanced, paired 95% bootstrap intervals across 317 patients span −3.35 to +5.22 percentage points for accuracy and +1.70 to +14.01 points for sensitivity. The observed accuracy gain may reflect sampling noise. Independent validation is needed.
+
+Run `bash Model_Preparation.sh --evaluate` to score test PNGs directly. The separate command `python "python files/vit_candidate.py"` rebuilds the hybrid checkpoint and feature caches. Use `python "python files/compare_vit.py"` after that to reproduce the paired comparison. Keep the DINOv2 weights in `.torch/hub/checkpoints/dinov2_vits14_pretrain.pth` (SHA256 b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9). The original four-stage training command still builds the earlier baseline and balanced heads separately.
+
+## Earlier malignancy results
+
+The previous balanced checkpoint is [breast_ensemble.pth](processed%20Dataset/breast_ensemble.pth). The model averages scores from four image representations. It uses no ROI annotations or pathology as inputs at inference. It pools all available views from the same patient and side, so a score can depend on more than one view. Metrics below count individual image labels. They do not describe patient-level outcomes.
 
 | Test metric | Six-score baseline | Multiview ensemble |
 | --- | ---: | ---: |
@@ -46,7 +61,7 @@ The baseline and an intermediate model were evaluated on this test set before th
 
 ## Additional operating points · 17 December 2026
 
-The default remains **balanced**. Two optional profiles share [development_refit.pth](processed%20Dataset/development_refit.pth). They use the original four frozen EfficientNet representations with normalization and ridge heads refitted on all 2,394 development images. The former validation patients are part of this fit. They no longer provide independent validation. A deterministic patient hash assigns those patients to folds. Test patients stay outside all fits.
+Use `--profile balanced` for the previous default. Two optional profiles share [development_refit.pth](processed%20Dataset/development_refit.pth). They use the original four frozen EfficientNet representations with normalization and ridge heads refitted on all 2,394 development images. The former validation patients are part of this fit. They no longer provide independent validation. A deterministic patient hash assigns those patients to folds. Test patients stay outside all fits.
 
 | Profile | Accuracy | Balanced accuracy | Sensitivity | Specificity | Missed malignant | False positives |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -107,7 +122,7 @@ Install matching PyTorch and TorchVision builds and the dependencies in requirem
 | Check processed files before training | `bash Model_Preparation.sh --processed --check` | No |
 | Retrain from existing PNGs | `bash Model_Preparation.sh --processed` | Yes |
 
-The terminal shows the selected device, inputs, decision score and threshold. Evaluation shows validation and test metrics with the test confusion matrix. The first evaluation builds a local feature cache. Training prints one summary per fold. Add `--cpu` to run without CUDA.
+The terminal shows the selected device, inputs, decision score and threshold. Evaluation shows validation and test metrics with the test confusion matrix. The hybrid evaluation reads PNGs directly. Training prints one summary per fold. Add `--cpu` to run without CUDA.
 
 ID mode looks up the patient and side in `processed Dataset/cv_input.csv`. ID 12 selects the right CC and MLO views numbered 12 and 13. To supply your own processed grayscale PNGs from **one breast of one patient**, pass paths directly. This mode needs neither labels nor DICOMs.
 
@@ -117,7 +132,7 @@ bash Model_Preparation.sh --predict "processed Dataset/Images/R-CC/12.png" "proc
 
 The model predicts malignant when its score meets or exceeds the saved threshold. The score is uncalibrated and should never be read as a percentage risk.
 
-### Reproduce the evaluation
+### Reproduce the previous balanced evaluation
 
 ```bash
 python "python files/breast_ensemble.py" --evaluate
@@ -139,3 +154,5 @@ The last command refits the baseline and the ensemble, replacing both heads. Use
 ## Data attribution
 
 Sawyer-Lee, R., Gimenez, F., Hoogi, A., & Rubin, D. (2016). [CBIS-DDSM](https://doi.org/10.7937/K9/TCIA.2016.7O02S9CY). The Cancer Imaging Archive. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Changes include patient grouping, resizing, contrast processing, binary ROI conversion and verified mask alignment where available. See the [source collection](https://www.cancerimagingarchive.net/collection/cbis-ddsm/) and [dataset paper](https://doi.org/10.1038/sdata.2017.177).
+
+The bundled DINOv2 ViT-S/14 weights are from [Meta AI](https://github.com/facebookresearch/dinov2) under the [Apache 2.0 license](.torch/hub/checkpoints/DINOv2-LICENSE.txt).

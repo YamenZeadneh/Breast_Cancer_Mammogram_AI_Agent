@@ -11,12 +11,15 @@ import refit_development as refit
 
 
 @torch.inference_mode()
-def score(paths,cpu=False,profile="balanced"):
+def score(paths,cpu=False,profile="hybrid"):
     paths=[Path(p).resolve(strict=True) for p in paths]
     if not paths or len(paths)!=len(set(paths)):
         raise ValueError("Provide distinct views of one breast.")
     if len({p.parent.name[0] for p in paths if p.parent.name in mf.cv.VIEWS})>1:
         raise ValueError("Do not mix left and right breasts.")
+    if profile=="hybrid":
+        from hybrid import Predictor
+        return Predictor(cpu).predict(paths)
     state=refit.checkpoint(profile)
     digest=hashlib.sha256(mf.PRETRAINED.read_bytes()).hexdigest()
     if any(m["weights"]!=digest for m in state["models"]):
@@ -54,7 +57,7 @@ def resolve_inputs(inputs):
     return paths
 
 
-def run(inputs,cpu=False,profile="balanced"):
+def run(inputs,cpu=False,profile="hybrid"):
     paths=resolve_inputs(inputs)
     device="CPU" if cpu or not torch.cuda.is_available() else torch.cuda.get_device_name(0)
     ui.header("PREDICT / "+profile,device,f"{len(paths)} processed PNG(s)")
@@ -67,7 +70,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("inputs",nargs="+",metavar="ID_OR_PNG")
     p.add_argument("--cpu",action="store_true")
-    p.add_argument("--profile",choices=["balanced","sensitivity","equal-cost"],default="balanced")
+    p.add_argument("--profile",choices=["hybrid","balanced","sensitivity","equal-cost"],default="hybrid")
     args=p.parse_args()
     try:
         run(args.inputs,args.cpu,args.profile)
