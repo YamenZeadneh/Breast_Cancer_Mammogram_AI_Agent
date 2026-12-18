@@ -17,7 +17,7 @@ def run():
         with ThreadPoolExecutor(4) as pool:
             print("Verified PNGs",sum(pool.map(verify,ds.rows)))
     if "--data-only" in sys.argv:return
-    pred=Predictor("--cpu" in sys.argv,checkpoint("merged"))
+    pred=Predictor("--cpu" in sys.argv,checkpoint("transfer" if "--transfer" in sys.argv else "merged"))
     if pred.state["merged_key"]!=ds.key:raise ValueError("Snapshot changed")
     selected=[]
     for site in ("CBIS","D1","D2"):

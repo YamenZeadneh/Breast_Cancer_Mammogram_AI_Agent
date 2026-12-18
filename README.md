@@ -395,3 +395,85 @@ python "python files/source_select.py" --focus --multi --freeze
 ### Direct verification and additional CBIS cases
 
 Re-encoding all 1,339 test PNGs produced zero decision differences relative to the cached evaluation. The additional 87-image CBIS cohort showed a different pattern. Both profiles correctly classified 67 images. Enhanced detected 32/40 malignant images versus 34/40 for Merged, and false positives fell from 14 to 12. The joint gains did not replicate on this small previously assessed cohort. Run `python "python files/check_additional.py" --model source_candidate.pth` to reproduce this check.
+
+## Follow-up experiments after Enhanced
+
+All comparisons below use the original fixed 593 CBIS and 746 CMMD test rows. The rule requires higher accuracy and sensitivity separately in both sources. Fewer false positives in both is an additional preference. Positive counts refer to images. We left Enhanced unchanged.
+
+| Experiment | CBIS correct | CBIS TP | CBIS FP | CMMD correct | CMMD TP | CMMD FP |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Enhanced | 452 | 210 | 107 | 542 | 428 | 118 |
+| Local contrast, layer descriptors and logistic heads | 452 | 208 | 105 | 538 | 424 | 118 |
+| Regional pooling | 451 | 209 | 107 | 538 | 424 | 118 |
+| Joint attention, three seeds | 451 | 209 | 107 | 538 | 428 | 122 |
+| Majority-fold requirement | 451 | 209 | 107 | 538 | 428 | 122 |
+
+The regional branch uses a 26 by 13 grid of DINOv2 features. Only the fitting folds of the CBIS development set supplied localization boxes. The joint branch combined localization and classification supervision with three random initializations. The final rule required joint gains on at least three of five development folds for each source and fewer false positives per source across the development folds. It passed development but failed on test. Repeated comparisons make these test observations exploratory. Avoid fitting thresholds to those results. A new independent cohort is needed to evaluate future changes without selection bias.
+
+Reproduce the local comparisons after rebuilding the merged and enhanced feature caches. The following optional commands only write research artifacts. Run the precision selection variants in sequence if comparing successive trials. The reference checkpoint is `source_candidate.pth`.
+
+```bash
+python "python files/focus_features.py" --texture
+python "python files/precision_heads.py"
+python "python files/precision_heads.py" --layers
+python "python files/precision_heads.py" --texture
+python "python files/precision_select.py" --layers --texture --freeze
+python "python files/region_features.py"
+python "python files/train_regions.py"
+python "python files/precision_select.py" --layers --texture --regions --freeze
+python "python files/multi_region.py"
+python "python files/multi_region.py" --cache
+python "python files/stable_select.py"
+python "python files/stable_select.py" --robust
+python "python files/source_compare.py" robust_candidate.pth source_candidate.pth
+```
+
+## Transfer experiment
+
+The optional local `transfer` profile keeps the Enhanced CBIS branch and the new CMMD branch. The default remains `hybrid`. This combination was chosen after inspecting multiple test results. All internal comparisons below are exploratory. Thresholds were chosen on development predictions. A fresh evaluation cohort is needed to confirm any gain.
+
+| Source and profile | Images | Accuracy | Sensitivity | Specificity | AUC | FP | FN |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| CBIS Enhanced and Transfer | 593 | 76.22% | 86.07% | 69.34% | .846 | 107 | 34 |
+| CMMD Enhanced | 746 | 72.65% | 83.27% | 49.14% | .750 | 118 | 86 |
+| CMMD Transfer | 746 | 74.80% | 85.21% | 51.72% | .779 | 112 | 76 |
+| Combined Transfer | 1,339 | 75.43% | 85.49% | 62.31% | .822 | 219 | 110 |
+
+CMMD includes 373 breasts. False positives fell from 59 to 56 breasts and false negatives from 43 to 38. Paired patient bootstrap 95% intervals in percentage points include zero for accuracy (-0.007 to +4.53) and sensitivity (-0.41 to +4.60). All six fewer false-positive images were in D1. D2 had just four negative images.
+
+```bash
+bash Model_Preparation.sh --evaluate --profile transfer
+bash Model_Preparation.sh --predict 12 --profile transfer
+bash Model_Preparation.sh --predict CMMD/D1-0001/R --profile transfer
+python "python files/verify_merged.py" --transfer
+```
+
+We fine-tuned the last ViT-S/14 transformer block and final normalization for five epochs on five patient folds and refit on all development images. A second run upweighted training false positives by 1.65 and false negatives by 1.45 after epochs 1 and 3. Standalone out-of-fold AUCs (CBIS, CMMD) were .799 and .707 for plain tuning, .796 and .697 for reweighting. The ensemble also uses frozen global and local [GMIC](https://github.com/nyukat/GMIC) sample model 1 features with custom resizing and crop selection. These results measure the ensemble, not individual contributions.
+
+The joint transfer candidate missed one extra malignant CBIS image with unchanged FP. A three-class patch classifier used verified development boxes with consistent image pathology on 2,376 CBIS images. Its fusion reduced development errors but yielded 111 FP and 37 FN on CBIS test, so neither new CBIS branch was retained.
+
+### Reproduce from the existing Enhanced, region and multi-region caches
+
+The scripts require local checkpoints, processed images and the exact development snapshot. External preparation also requires pypdf. Review the original providers' terms before downloading. The Transfer checkpoint is included. Fetch GMIC from the provider and install the ViT-B weights before prediction. External images and feature caches stay local.
+
+```bash
+python Datasets/Sources/research_assets.py
+python "python files/tune_cache.py"
+python "python files/finetune_last.py" --plain
+python "python files/finetune_last.py"
+python "python files/mammo_transfer.py"
+python "python files/transfer_train.py" --cache
+python "python files/stable_select.py" --transfer --robust
+python "python files/train_regions.py" --lesion
+python "python files/stable_select.py" --transfer --robust --lesion
+python "python files/stable_select.py" --compose
+python "python files/source_compare.py" transfer_candidate.pth source_candidate.pth
+python "python files/mias_external.py" --prepare
+python "python files/mias_external.py" source_candidate.pth transfer_joint_candidate.pth transfer_candidate.pth
+```
+
+### External check
+
+[Full MIAS v1.21](https://www.repository.cam.ac.uk/handle/1810/250394) was excluded from fitting and threshold selection. There were 322 single-view images from 161 pairs, including 52 malignant, 63 benign and 207 normal images. No processed PNG hashes matched the project cohort. Cross-dataset identity cannot be checked with a shared patient key. Orientation was inferred from film layout and side.
+
+Enhanced and final Transfer both detected 52/52 malignant images but flagged 260/270 negatives (19.25% accuracy, 3.70% specificity, .602 AUC). On the 115 abnormal images alone they flagged 60/63 benign images (47.83% accuracy, .535 AUC). The intermediate joint transfer model flagged 258/270 negatives overall and 59/63 benign images. These results show poor external discrimination and excessive false alarms. Do not use these models for clinical decisions.

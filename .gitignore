@@ -257,3 +257,5 @@ torchinductor_yamin/
 /Datasets/CMMD/
 !/processed Dataset/merged_fused_candidate.pth
 !/processed Dataset/source_candidate.pth
+/Datasets/Sources/local/independent/
+!/processed Dataset/transfer_candidate.pth

@@ -6,6 +6,14 @@ from merged_data import Dataset,OUT,vc,CACHE,PAIRS,EXTRA
 from train_malignancy import combine
 
 def representation(x,rows,part):
+    if part=="global_map":return x[:,:1280]
+    if part=="crops":return x[:,1280:]
+    if part in ("region","peak","wide","top"):
+        from train_regions import region
+        return region(x,part)
+    if part in ("early","middle","late"):
+        level=("early","middle","late").index(part)
+        return x.reshape(len(x),3,-1)[:,level]
     if part=="gap":
         return (x-combine(x,rows)).abs()
     return vc.select(x,part)

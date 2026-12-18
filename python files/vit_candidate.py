@@ -109,7 +109,10 @@ def select(x,part):
 def sources(state):
     heads=list(state["models"])
     for branch in state.get("local",[]):heads.extend(branch["models"])
-    return {name for m in heads for name in m["source"].split("+")}
+    keys={name for m in heads for name in m["source"].split("+")}
+    if "tuned" in state:keys.add("tuned_0")
+    if "networks" in state:keys.add("multi_0")
+    return keys
 
 
 def score(rows,state,raw):
@@ -145,6 +148,13 @@ def score(rows,state,raw):
             from source_heads import representation
             subset=[r for r,b in zip(rows,mask) if b]
             result[mask]=result[mask]*branch["scale"]-branch["cut"]
+            if "tuned_coef" in branch:
+                from train_malignancy import combine
+                outputs=combine(raw["tuned_0"][mask],subset)[:,c::2].numpy()
+                result[mask]+=outputs@np.asarray(branch["tuned_coef"])
+            if "mil_coef" in branch:
+                from train_malignancy import combine
+                result[mask]+=branch["mil_coef"]*combine(raw["multi_0"][mask],subset)[:,c].numpy()
             for m in branch["models"]:
                 x=representation(raw[m["source"]][mask],subset,m["part"])
                 values=be.transform(x,subset,"normalized",m["mean"],m["std"])

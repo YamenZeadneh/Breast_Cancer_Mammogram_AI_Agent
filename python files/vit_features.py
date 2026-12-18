@@ -18,7 +18,7 @@ def read(path,large=False):
         return np.asarray(im.convert("F").resize((420,840) if large else (364,728),Image.Resampling.BICUBIC),dtype=np.float32)/65535
 
 @torch.inference_mode()
-def encode(w,arrays,flip=False,detail=False):
+def encode(w,arrays,flip=False,detail=False,grid=False,prefix_only=False):
     x=torch.tensor(np.stack(arrays),device=w["cls_token"].device).unsqueeze(1)
     if detail:
         def smooth(radius):
@@ -38,6 +38,7 @@ def encode(w,arrays,flip=False,detail=False):
     out=[]
     with torch.autocast(device_type=x.device.type,enabled=x.is_cuda):
         for i in range(12):
+            if prefix_only and i==11:return x.half().cpu()
             prefix=f"blocks.{i}."
             def linear(z,name):
                 return F.linear(z,w[prefix+name+".weight"],w[prefix+name+".bias"])
@@ -49,7 +50,13 @@ def encode(w,arrays,flip=False,detail=False):
             x=x+linear(F.gelu(linear(norm(x,"norm2"),"mlp.fc1")),"mlp.fc2")*w[prefix+"ls2.gamma"]
             if i in (5,8,11):
                 z=F.layer_norm(x,(c,),w["norm.weight"],w["norm.bias"],1e-6).float()
+                if grid:
+                    if i>=8:
+                        tokens=z[:,1:].transpose(1,2).reshape(b,c,h,t)
+                        out.append(F.avg_pool2d(tokens,2).flatten(2).transpose(1,2))
+                    continue
                 out.extend([z[:,0],z[:,1:].mean(1),z[:,1:].std(1),z[:,1:].amax(1)])
+    if grid:return torch.cat(out,2).half().cpu()
     return torch.cat(out,1).cpu()
 
 def extract(flip=False,large=False,cpu=False,detail=False):

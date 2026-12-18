@@ -27,9 +27,15 @@ def frame(path):
 def encode(net,images):
     return (vc.vit.encode(net,images)+vc.vit.encode(net,images,True))*.5
 
-def extract():
+def texture_encode(net,images):
+    # Orient higher tissue mass to the left, without assuming a DICOM side convention.
+    views=[x if x[:,:224].mean()>=x[:,224:].mean() else np.fliplr(x) for x in images]
+    return vc.vit.encode(net,views,detail=True)
+
+def extract(texture=False):
     ds=Dataset()
-    net=vc.vit.load("cuda" if torch.cuda.is_available() else "cpu")
+    net=vc.vit.load("cuda" if torch.cuda.is_available() else "cpu",texture)
+    tag="texture-v1" if texture else "frame-v1"
     def read(r):
         p=OUT.parent/r["path"]
         if hashlib.sha256(p.read_bytes()).hexdigest()!=r["digest"]:raise ValueError(p)
@@ -37,12 +43,13 @@ def extract():
     chunks=[]
     with ThreadPoolExecutor(3) as pool:
         for start in range(0,len(ds.rows),240):
-            dst=CACHE/f"frame-v1-{ds.key[:16]}-{start}.pt"
+            dst=CACHE/f"{tag}-{ds.key[:16]}-{start}.pt"
             if not dst.exists():
                 out=[]
                 rows=ds.rows[start:start+240]
                 for i in range(0,len(rows),6):
-                    out.append(encode(net,list(pool.map(read,rows[i:i+6]))))
+                    images=list(pool.map(read,rows[i:i+6]))
+                    out.append(texture_encode(net,images) if texture else encode(net,images))
                 features=torch.cat(out)
                 if not features.isfinite().all():raise ValueError("Invalid encoding")
                 tmp=dst.with_suffix(".tmp")
@@ -52,11 +59,12 @@ def extract():
             print(start+len(chunks[-1]),flush=True)
     allx=torch.cat(chunks)
     if len(allx)!=len(ds.rows):raise ValueError("Incomplete")
-    target=ds.path("focus_0")
+    target=ds.path("texture_0" if texture else "focus_0")
     tmp=target.with_suffix(".tmp")
     torch.save(allx,tmp)
     tmp.replace(target)
 
 if __name__=="__main__":
     torch.set_num_threads(3)
-    extract()
+    import sys
+    extract("--texture" in sys.argv)

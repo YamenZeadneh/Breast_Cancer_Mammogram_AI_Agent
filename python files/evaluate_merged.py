@@ -36,7 +36,7 @@ def evaluate(compare=False,candidate="merged_fused_candidate"):
     out={}
     decisions={}
     cuts={}
-    primary="Enhanced" if candidate=="source_candidate" else "Merged"
+    primary="Transfer" if candidate=="transfer_candidate" else "Enhanced" if candidate=="source_candidate" else "Merged"
     for label,name in [(primary,candidate),("Simple pool","merged_pool_candidate")]:
         state=load(OUT/(name+".pth"))
         out[label],cuts[label]=infer(state,np.ones(len(y),dtype=bool))
