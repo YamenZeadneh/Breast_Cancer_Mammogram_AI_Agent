@@ -1,8 +1,45 @@
-# Mammogram analysis with CBIS-DDSM
+# Mammogram analysis with CBIS-DDSM and CMMD
 
-[دليل المناقشة بالعربية](README_AR.md) · [Run](#run) · [Data contract](#data-contract) · [Model design](#model-design) · [Results](#results) · [Reproduction](#reproduction) · [Earlier experiments](#earlier-malignancy-results)
+## Dataset sources
 
-This repository studies binary malignancy classification in annotated mammograms. The default **hybrid** model and experimental **blend** model produce a shared score for the supplied views of one breast. The main evaluation compares that score with each image's pathology label. The data consist of annotated cases, so these measurements cannot establish performance in screening or clinical care.
+The project uses two mammography collections hosted by **The Cancer Imaging Archive (TCIA)**:
+
+- **[CBIS-DDSM](https://doi.org/10.7937/K9/TCIA.2016.7O02S9CY)** (Curated Breast Imaging Subset of DDSM; CC BY 3.0): digitized mammograms with pathology records, breast density, assessment categories, lesion categories, ROI masks and bounding boxes.
+- **[CMMD](https://doi.org/10.7937/tcia.eqde-4b16)** (Chinese Mammography Database; CC BY 4.0): digital mammograms and side-specific clinical classification labels. The source has 5,202 DICOMs in 1,775 patient series; only labeled sides are eligible. The project uses the D1 and D2 subsets after excluding patients with duplicate images. See the [TCIA collection and duplicate notices](https://www.cancerimagingarchive.net/collection/cmmd/).
+
+### Current dataset composition
+
+| Cohort | Development image rows | Main test image rows | Patients in main split |
+| --- | ---: | ---: | ---: |
+| CBIS-DDSM | 2,394 | 593 | 1,534 |
+| CMMD D1 | 1,764 | 442 | 1,023 |
+| CMMD D2 | 1,224 | 304 | 748 |
+| **Main total** | **5,382** | **1,339** | **3,305** |
+
+A separate CBIS-DDSM follow-up set has **87 distinct processed images from 32 additional patients** (116 source records before deduplication); it is excluded from fitting. The current study therefore uses 6,721 main image rows plus 87 additional images. Main counts are image rows, not globally deduplicated images or independent patient observations; the main CBIS test has 589 distinct PNGs across 593 rows. Patient identifiers are source-specific. CMMD and the additional CBIS cohort are stored locally and are not bundled in Git.
+
+## Inputs and outputs
+
+### Model input
+
+- One or more distinct processed **16-bit grayscale PNG mammograms of the same breast**, normally CC (craniocaudal) and MLO (mediolateral oblique). Left and right breasts are analyzed separately.
+- Original DICOM images are converted to correctly oriented intensity order and resized proportionally to fit within 1024 × 1024, normalized and contrast-enhanced before inference.
+- Image IDs or patient/side identifiers are optional ways to resolve the image paths. Pathology, clinical assessments, density labels and ROI annotations are not required as inference inputs.
+
+### Ground-truth output (training and evaluation)
+
+| Dataset | Reference labels |
+| --- | --- |
+| CBIS-DDSM | Per-image pathology list; **1** if any entry is malignant, otherwise **0** (benign or benign without callback). Density, mass/calcification annotations and verified lesion masks/boxes are auxiliary targets for earlier CV and region-training experiments. |
+| CMMD D1/D2 | Clinical spreadsheet classification matched by patient ID and breast side; **1** malignant, **0** benign. The matching CC/MLO views share the side-level label. |
+
+### Model output (prediction)
+
+The current malignancy classifier outputs one decision score for the supplied views, the selected profile's threshold, and a binary decision (**Malignant** / **Nonmalignant**). Scores are uncalibrated, not probabilities. The current prediction interface does not produce a BI-RADS report, lesion coordinates, breast density predictions or diagnostic heatmaps. Masks supplied in the dataset are reference annotations, not generated model outputs.
+
+[Data files and exact CSV/JSON fields](Datasets/README.md) · [Arabic discussion guide](README_AR.md) · [Run](#run) · [CBIS data contract](#cbis-data-contract) · [Model design](#model-design) · [Results](#results) · [Transfer experiment](#transfer-experiment)
+
+This is a research prototype for binary malignancy classification in annotated mammograms, not a validated screening or clinical diagnostic system. Hybrid remains the default; combined CBIS and CMMD profiles are optional.
 
 ## Run
 
@@ -23,7 +60,7 @@ For prediction alone, the full dataset check is optional. The wrapper forwards a
 | --- | --- | --- |
 | `--predict 12` | Image index, matching PNGs, checkpoint and backbone weights | Resolves IDs 12 and 13, then reports one score, threshold and decision |
 | `--predict PATH1 PATH2` | Processed PNGs of one breast, checkpoint and backbone weights | Uses exactly the supplied views without a label table |
-| `--evaluate` | Matching processed snapshot, labels, saved weights | Runs inference on the 593 test rows and reports the confusion matrix |
+| `--evaluate` | Matching processed snapshot, labels, saved weights | Evaluates the selected profile: 593 CBIS rows or 1,339 combined rows |
 | `--processed` alone | Processed data and training dependencies | Retrains the earlier CV and ML pipeline and can replace its checkpoints |
 
 ```bash
@@ -34,7 +71,7 @@ bash Model_Preparation.sh --evaluate --profile blend
 
 Use processed 16-bit grayscale PNGs with the same preprocessing as the training set. In path mode, the caller must verify patient identity and side. An arbitrary screenshot or an 8-bit preview changes the intensity scale. In ID mode, the code groups available views by patient and side and checks partition consistency. A positive decision means the score meets or exceeds the profile's threshold. Raw scores are uncalibrated and cannot be interpreted as individual risk percentages.
 
-## Data contract
+## CBIS data contract
 
 | Partition | Patients | Image rows | Role in hybrid and blend |
 | --- | ---: | ---: | --- |
@@ -454,7 +491,7 @@ The joint transfer candidate missed one extra malignant CBIS image with unchange
 
 ### Reproduce from the existing Enhanced, region and multi-region caches
 
-The scripts require local checkpoints, processed images and the exact development snapshot. External preparation also requires pypdf. Review the original providers' terms before downloading. The Transfer checkpoint is included. Fetch GMIC from the provider and install the ViT-B weights before prediction. External images and feature caches stay local.
+The scripts require local checkpoints, processed images and the exact development snapshot. Review the original providers' terms before downloading. The Transfer checkpoint is included. Fetch GMIC from the provider and install the ViT-B weights before prediction. CMMD images, additional CBIS images and feature caches stay local.
 
 ```bash
 python Datasets/Sources/research_assets.py
@@ -468,11 +505,11 @@ python "python files/train_regions.py" --lesion
 python "python files/stable_select.py" --transfer --robust --lesion
 python "python files/stable_select.py" --compose
 python "python files/source_compare.py" transfer_candidate.pth source_candidate.pth
-python "python files/mias_external.py" --prepare
-python "python files/mias_external.py" source_candidate.pth transfer_joint_candidate.pth transfer_candidate.pth
 ```
 
-### External check
+### Historical external check (removed dataset)
+
+MIAS was used only in an earlier external evaluation; it is no longer part of the active project dataset or download/evaluation workflow and is excluded from all current counts above. The results below are retained to document the observed generalization failure.
 
 [Full MIAS v1.21](https://www.repository.cam.ac.uk/handle/1810/250394) was excluded from fitting and threshold selection. There were 322 single-view images from 161 pairs, including 52 malignant, 63 benign and 207 normal images. No processed PNG hashes matched the project cohort. Cross-dataset identity cannot be checked with a shared patient key. Orientation was inferred from film layout and side.
 
