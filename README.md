@@ -41,6 +41,14 @@ The current malignancy classifier outputs one decision score for the supplied vi
 
 This is a research prototype for binary malignancy classification in annotated mammograms, not a validated screening or clinical diagnostic system. Hybrid remains the default; combined CBIS and CMMD profiles are optional.
 
+## Desktop application
+
+[Application/README.md](Application/README.md) documents the local Tkinter app. It accepts DICOM mammograms only, prepares them with the existing preprocessing, runs a saved classifier, displays its uncalibrated score and decision margin, compares verified reference labels in Test mode, and supports local DeepSeek explanations through Ollama.
+
+```bash
+python -m Application
+```
+
 ## Run
 
 Run from the repository root in Bash. On Windows, PowerShell can launch the Bash wrapper. The local evaluation used Python 3.15.2, PyTorch 2.14.1+cu130, TorchVision 0.29.1+cu130 and an RTX 3050. These versions describe the measured environment. The requirements file does not pin a reproducible environment.
