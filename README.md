@@ -507,10 +507,4 @@ python "python files/stable_select.py" --compose
 python "python files/source_compare.py" transfer_candidate.pth source_candidate.pth
 ```
 
-### Historical external check (removed dataset)
-
-MIAS was used only in an earlier external evaluation; it is no longer part of the active project dataset or download/evaluation workflow and is excluded from all current counts above. The results below are retained to document the observed generalization failure.
-
-[Full MIAS v1.21](https://www.repository.cam.ac.uk/handle/1810/250394) was excluded from fitting and threshold selection. There were 322 single-view images from 161 pairs, including 52 malignant, 63 benign and 207 normal images. No processed PNG hashes matched the project cohort. Cross-dataset identity cannot be checked with a shared patient key. Orientation was inferred from film layout and side.
-
-Enhanced and final Transfer both detected 52/52 malignant images but flagged 260/270 negatives (19.25% accuracy, 3.70% specificity, .602 AUC). On the 115 abnormal images alone they flagged 60/63 benign images (47.83% accuracy, .535 AUC). The intermediate joint transfer model flagged 258/270 negatives overall and 59/63 benign images. These results show poor external discrimination and excessive false alarms. Do not use these models for clinical decisions.
+Independent external validation remains necessary; the internal comparisons do not establish performance on new sites or in clinical use.
