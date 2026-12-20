@@ -1,7 +1,6 @@
-"""Download original Cambridge MIAS and NYU GMIC weights with repository checksums."""
+"""Download NYU GMIC weights with repository checksums."""
 from pathlib import Path
-import requests,hashlib,shutil,time,json,zipfile
-from concurrent.futures import ThreadPoolExecutor
+import requests,hashlib,shutil,time
 BASE=Path(__file__).resolve().parents[1]/"Sources"/"local"/"independent"
 BASE.mkdir(exist_ok=True,parents=True)
 def fetch(label,url,size,algorithm,expected):
@@ -32,16 +31,9 @@ def fetch(label,url,size,algorithm,expected):
             print(str(e)[:180],flush=True)
             if n==3:raise
             time.sleep(2**n)
-def mias():
-    api="https://api.repository.cam.ac.uk/server/api/core/bitstreams/5960ab2b-5ea2-4db1-96ac-15b3605e7485"
-    info=requests.get(api,timeout=30).json()
-    checksum=info["checkSum"]
-    fetch("mias.zip",api+"/content",info["sizeBytes"],checksum["checkSumAlgorithm"].lower(),checksum["value"])
-    with zipfile.ZipFile(BASE/"mias.zip") as z:print(len(z.namelist()),z.namelist()[:8])
 def gmic():
     info=requests.get("https://api.github.com/repos/nyukat/GMIC/git/trees/master?recursive=1",timeout=30).json()
     row=next(x for x in info["tree"] if x["path"]=="models/sample_model_1.p")
     fetch("gmic.p","https://raw.githubusercontent.com/nyukat/GMIC/master/"+row["path"],row["size"],"sha1",row["sha"])
 if __name__=="__main__":
-    with ThreadPoolExecutor(2) as pool:
-        for result in [pool.submit(gmic),pool.submit(mias)]:result.result()
+    gmic()
