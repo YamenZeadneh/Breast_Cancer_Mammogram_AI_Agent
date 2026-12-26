@@ -16,3 +16,4 @@ Pillow
 scipy
 rich
 requests
+reportlab

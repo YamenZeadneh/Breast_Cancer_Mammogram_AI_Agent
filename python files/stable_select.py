@@ -107,6 +107,7 @@ def select(ds,c,state,ref0,runs):
         branch["models"].append(head)
     branch["mil_coef"]=float(.12*w[-1])
     branch["dev"]=dev
+    if "--export-oof" in sys.argv:return s-cut
     return branch
 
 if __name__=="__main__":
@@ -116,6 +117,19 @@ if __name__=="__main__":
     if any(a["key"]!=ds.key for a in runs):raise ValueError("Changed development data")
     state=load(OUT/"source_candidate.pth")
     ref=original(load(OUT/"merged_fused_candidate.pth"),ds)
+    if "--export-oof" in sys.argv:
+        if not {"--transfer","--robust"}.issubset(sys.argv) or "--lesion" in sys.argv:
+            raise SystemExit("Use --transfer --robust --export-oof")
+        released=load(OUT/"transfer_candidate.pth")
+        scores=np.zeros(len(ref))
+        cb=ds.sites[ds.dev]=="CBIS"
+        scores[cb]=reference(ds,state,1,ds.labels()[cb],ds.folds[ds.dev][cb],ref[cb])[0]
+        scores[~cb]=select(ds,0,state,ref,runs)
+        for c,ix in enumerate([~cb,cb]):
+            if report(ds.labels()[ix],scores[ix],0)["cm"]!=released["local"][c]["dev"]["cm"]:
+                raise ValueError("Transfer score reconstruction failed")
+        torch.save(dict(key=ds.key,scores=torch.tensor(scores)),CACHE/"transfer_oof.pt")
+        raise SystemExit(0)
     if "--lesion" in sys.argv or "--compose" in sys.argv:
         result=load(OUT/"transfer_joint_candidate.pth")
         if result["merged_key"]!=ds.key:raise ValueError("Different cohort")

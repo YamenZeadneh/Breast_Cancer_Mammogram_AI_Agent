@@ -259,3 +259,13 @@ torchinductor_yamin/
 !/processed Dataset/source_candidate.pth
 /Datasets/Sources/local/independent/
 !/processed Dataset/transfer_candidate.pth
+
+/Reports/
+/.mammo_lib/
+/mammo_test_output.pdf
+/.mammo-work-*/
+/test/
+/.local-ai/
+/system-commandline-sentinel-files/
+*.gguf
+*.gguf.part

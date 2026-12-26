@@ -1,5 +1,7 @@
 # Mammogram analysis with CBIS-DDSM and CMMD
 
+[Physician workspace and setup](DESKTOP.md) · [Detailed project report](PROJECT_REPORT.pdf)
+
 ## Dataset sources
 
 The project uses two mammography collections hosted by **The Cancer Imaging Archive (TCIA)**:

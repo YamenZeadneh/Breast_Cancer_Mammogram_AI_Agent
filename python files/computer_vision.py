@@ -271,12 +271,19 @@ def pipeline(studies,args,selected):
         if stage == "export":
             record["model"] = digest(cv.MODEL)
         receipt(stage).write_text(compact(record))
+        if stage == "cv" and getattr(args,"deepseek_review",False):
+            try:
+                from review_training import review
+                cv.console.print("Local review: "+str(review(cv.MODEL)),markup=False)
+            except Exception as exc:
+                cv.console.print("Optional review unavailable: "+str(exc),markup=False)
         cv.console.print(f"[green]Done[/]  {LABELS[stage]}  [dim]{elapsed(started)}[/]")
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(description="CBIS-DDSM patient-grouped training with five OOF folds. Run all stages by default.",
                                 allow_abbrev=False)
+    p.add_argument("--deepseek-review",action="store_true",help="Review CV training and validation history locally after saving")
     p.add_argument("--check",action="store_true",help="Check prerequisites without training or writing files")
     p.add_argument("--only",choices=STAGES,help="Run a single stage")
     p.add_argument("--from",dest="start",choices=STAGES,help="Resume at this stage")
